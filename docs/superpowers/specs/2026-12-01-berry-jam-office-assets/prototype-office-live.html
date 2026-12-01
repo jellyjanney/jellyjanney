@@ -80,6 +80,21 @@ canvas{width:100%;height:auto;display:block}
 .log li{padding:3px 0;border-top:1px dashed var(--line)}
 .log li b{color:var(--fg)}
 .quote{margin-top:8px;font-size:.82rem;background:var(--ok-soft);color:var(--ok);border-radius:8px;padding:6px 10px}
+.mini{font-size:.75rem;padding:1px 10px;border-width:1.5px}
+.form{display:grid;gap:6px;margin:6px 0 10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.form[hidden]{display:none}
+.form label{display:grid;gap:2px;font-size:.74rem;color:var(--muted)}
+.form input,.form select{font:inherit;font-size:.85rem;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px;min-width:0}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.form .acts{display:flex;gap:8px}
+.term{background:#1e1e1e;color:#d4d4d4;border-radius:12px;overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem}
+.term .tbar{background:#2d2d2d;color:#9aa;padding:4px 12px;font-size:.72rem}
+.term pre{margin:0;padding:10px 12px;max-height:220px;overflow:auto;white-space:pre-wrap;line-height:1.5}
+.term form{display:flex;gap:8px;align-items:center;padding:6px 12px 10px}
+.term form span{color:#4ec9b0}
+.term input{flex:1;min-width:0;background:#252526;color:#ce9178;border:1px solid #3c3c3c;border-radius:6px;padding:5px 8px;font:inherit}
+.term button{background:#0e639c;border:0;color:#fff;border-radius:6px;padding:5px 14px;font-weight:600}
+.term .ok{color:#4ec9b0}.term .warn{color:#dcdcaa}.term .dim{color:#808080}
 .dash{margin-top:22px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
@@ -103,10 +118,26 @@ canvas{width:100%;height:auto;display:block}
     <aside class="side" aria-live="polite">
       <section class="box"><h2>LINE 1:1 <span class="hint">แชทกับบอท Berry Jam</span></h2><div class="chat" id="chat"></div><div class="qr" id="qr"></div></section>
       <section class="box"><h2>สถานะทีม <span class="hint">จุดกระพริบ = กำลังทำ</span></h2><div id="tmList"></div></section>
-      <section class="box"><h2>Todo <span class="hint">ติ๊กเองตามที่ทีมทำ</span></h2><ul class="todo" id="todo"></ul></section>
+      <section class="box"><h2>Todo <button class="mini" id="bAdd" type="button" aria-expanded="false">+ เพิ่มงาน</button></h2>
+        <form class="form" id="addForm" hidden>
+          <label>ชื่องาน<input id="fTitle" required placeholder="เช่น แก้ปุ่ม login บนมือถือ"></label>
+          <div class="row"><label>ประเภท<select id="fType"><option value="main">งานหลัก</option><option value="out">งานนอก</option></select></label>
+          <label>โปรเจกต์<select id="fProj"><option>shop-web</option><option>admin-panel</option><option value="">ไม่ระบุ</option></select></label></div>
+          <div class="row"><label>กำหนดส่ง<input id="fDue" placeholder="พรุ่งนี้ 14:00"></label>
+          <label>ผู้รับผิดชอบ<select id="fOwner"><option value="">ให้เมธาเลือก</option><option value="tonkla">ต้นกล้า</option><option value="puifai">ปุยฝ้าย</option><option value="sairung">สายรุ้ง</option><option value="peach">พีช</option></select></label></div>
+          <div class="acts"><button class="pri" type="submit">เพิ่มงาน</button><button type="button" id="fCancel">ยกเลิก</button></div>
+        </form>
+        <ul class="todo" id="todo"></ul></section>
       <section class="box"><h2>บอร์ดงาน</h2><div class="card" id="card"><span class="sub">รอรับงาน… กดปุ่มด้านบนเพื่อส่งงานเข้า</span></div><ul class="log" id="log"></ul></section>
     </aside>
   </div>
+
+  <section class="dash">
+    <h2>VS Code <span class="hint">จำลองเทอร์มินัล ใช้คำสั่ง berryjam ได้เหมือนจริง</span></h2>
+    <div class="term"><div class="tbar">TERMINAL · ~/projects/shop-web</div><pre id="termOut"></pre>
+      <form id="termForm"><span>$</span><input id="termIn" aria-label="คำสั่ง berryjam" spellcheck="false" autocomplete="off" value='berryjam add "แก้ปุ่ม login บนมือถือ" --project shop-web --due "พรุ่งนี้ 14:00"'><button type="submit">รัน</button></form></div>
+    <p class="hint" style="margin-top:6px">ลอง: <code>berryjam todo</code> · <code>berryjam status</code> · <code>berryjam add "..." --type out</code> · <code>berryjam help</code> ในโปรแกรมจริงกดผ่าน Command Palette ได้ด้วย Tasks: Run Task → "Berry Jam: เพิ่มงาน"</p>
+  </section>
 
   <section class="dash">
     <h2>Dashboard <span class="hint">ข้อมูลจำลองจากที่ทีมทำในหน้านี้ ไม่ใช่ข้อมูลจริง</span></h2>
@@ -351,52 +382,58 @@ function ask(k,q,opts,todo){return new Promise(res=>{
 const ST=['รับแล้ว','วางแผน','กำลังทำ','รอตรวจ','ส่งแล้ว'];
 const card=document.getElementById('card'),logEl=document.getElementById('log');
 let task=null;
-function renderCard(){if(!task)return;card.innerHTML='<span class="kind'+(task.out?' out':'')+'">'+(task.out?'งานนอก':'งานหลัก')+'</span> <span class="sub">#'+task.id+'</span><h3>'+task.title+'</h3><div class="sub">ผู้รับผิดชอบ: '+task.owner+'</div>'+
+function renderCard(){if(!task)return;card.innerHTML='<span class="kind'+(task.out?' out':'')+'">'+(task.out?'งานนอก':'งานหลัก')+'</span> <span class="sub">#'+task.id+'</span><h3>'+task.title+'</h3><div class="sub">ผู้รับผิดชอบ: '+task.owner+(task.due?' · กำหนดส่ง '+task.due:'')+'</div>'+
   '<ul class="steps">'+ST.map((s,i)=>'<li class="'+(i<task.st?'done':i===task.st?'cur':'')+'">'+(i===4&&task.out?'ร่างให้คุณส่งเอง':s)+'</li>').join('')+'</ul>'+(task.quote?'<div class="quote">'+task.quote+'</div>':'')}
 function setSt(i,owner){task.st=i;if(owner)task.owner=owner;renderCard()}
 function log(who,t){const li=document.createElement('li');li.innerHTML='<b>'+INFO[who][0]+'</b> '+t;logEl.prepend(li);while(logEl.children.length>40)logEl.lastChild.remove()}
 let counter=127;
 
 /* ---------- scenarios ---------- */
-async function scenMain(){
-  const id=++counter;task={id,title:'แก้ปุ่ม login บนมือถือ',owner:'นิสา',st:0,out:false};renderCard();S.rec++;S.doing++;renderDash();
-  const t1=addTodo('จดงานจาก LINE #'+id,'nisa',{state:'doing'}),t2=addTodo('แจกงานให้ทีม','metha'),t3=addTodo('แก้ปุ่ม login บนมือถือ','tonkla',{note:'ตาม AGENTS.md'}),t4=addTodo('ส่งสรุปให้ JANNEY ทาง LINE 1:1','nisa');
-  act('nisa','จดงานจาก LINE #'+id);
-  say('nisa','LINE กลุ่ม: “@JANNEY แก้ปุ่ม login บนมือถือหน่อย”',2600,'line');log('nisa','รับข้อความจากกลุ่ม LINE ที่แท็ก @JANNEY');await wait(2700);
+const SRC={line_group:'LINE กลุ่ม',line_dm:'LINE 1:1',web:'หน้าเว็บ',cli:'VS Code'};
+async function scenMain(o={}){
+  const id=++counter,dv=o.owner||'tonkla',DN={sairung:'P1',peach:'P1',tonkla:'P2',puifai:'P2'}[dv]||'P2',dn=INFO[dv][0],base=MODEL[dv],ttl=o.title||'แก้ปุ่ม login บนมือถือ',src=o.source||'line_group';
+  task={id,title:ttl+(o.project?' ('+o.project+')':''),owner:'นิสา',st:0,out:false,due:o.due};renderCard();S.rec++;S.doing++;renderDash();
+  const t1=addTodo('จดงาน #'+id+' ('+SRC[src]+')','nisa',{state:'doing'}),t2=addTodo('แจกงานให้ทีม','metha'),t3=addTodo(ttl,dv,{note:'ตาม AGENTS.md',time:o.due||null}),t4=addTodo('ส่งสรุปให้ JANNEY ทาง LINE 1:1','nisa');
+  act('nisa','จดงาน #'+id);
+  const intro={line_group:'LINE กลุ่ม: “@JANNEY '+ttl+'”',web:'คุณเพิ่มงานจากหน้าเว็บ: '+ttl,cli:'คุณสั่งจาก VS Code: '+ttl}[src];
+  say('nisa',intro,2600,src==='line_group'?'line':'note');log('nisa',{line_group:'รับข้อความจากกลุ่ม LINE ที่แท็ก @JANNEY',web:'รับงานที่คุณเพิ่มจากหน้าเว็บ',cli:'รับงานที่คุณสั่งจาก VS Code (berryjam add)'}[src]);await wait(2700);
   say('nisa','รับงานค่ะ จดลงบอร์ด #'+id,1500);await wait(1500);
-  if(id%2===0){const pj=await ask('nisa','ข้อความ “แก้ปุ่ม login บนมือถือ” เกี่ยวกับโปรเจกต์ไหนคะ?',['shop-web','admin-panel'],t1);log('nisa','เจ้าของตอบ: โปรเจกต์ '+pj);task.title+=' ('+pj+')';renderCard()}
+  if(!o.source&&id%2===0){const pj=await ask('nisa','ข้อความ “'+ttl+'” เกี่ยวกับโปรเจกต์ไหนคะ?',['shop-web','admin-panel'],t1);log('nisa','เจ้าของตอบ: โปรเจกต์ '+pj);task.title+=' ('+pj+')';renderCard()}
   setTodo(t1,'done');setTodo(t2,'doing');act('nisa','ถือโน้ตไปห้องเมธา','walk');A.nisa.carry='note';await go('nisa','TM');setSt(1,'เมธา');log('nisa','ส่งโน้ตงานให้เมธา');
   act('metha','รับงานจากนิสา');say('nisa','มีงานหลักเข้าค่ะ',1400);await wait(1500);
-  const heavy=id%2===1;say('metha','Frontend → มอบต้นกล้า',1600);log('metha','จัดเป็นงานหลัก มอบให้ต้นกล้า · ความยาก '+(heavy?'สูง → ใช้ Opus':'ปานกลาง → ใช้ Sonnet'));setModel('metha','Sonnet');setModel('tonkla',heavy?'Opus':'Sonnet');await wait(1700);
+  const heavy=!o.source&&id%2===1;say('metha','งานหลัก → มอบ'+dn,1600);log('metha','จัดเป็นงานหลัก '+(o.owner?'ตามที่คุณระบุ: ':'มอบให้')+dn+' · ความยาก '+(heavy?'สูง → ใช้ Opus':'ปานกลาง → ใช้ Sonnet'));setModel('metha','Sonnet');setModel(dv,heavy?'Opus':'Sonnet');await wait(1700);
   A.nisa.carry=null;act('nisa','กลับไปประจำที่ต้อนรับ','walk');const nback=go('nisa','R');
-  act('metha','เดินไปมอบงานให้ต้นกล้า','walk');await go('metha','P2');setSt(2,'ต้นกล้า');setTodo(t2,'done');setTodo(t3,'doing');
-  say('metha','ต้นกล้า ปุ่ม login บนมือถือ ดู AGENTS.md ก่อนนะ',2400);await wait(2500);
-  act('tonkla','แก้ปุ่ม login #'+id,'work');say('tonkla','รับทราบ เริ่มแก้เลย',1500);log('tonkla','อ่าน AGENTS.md ของงานนี้ แล้วเริ่มแก้');await wait(1600);
+  act('metha','เดินไปมอบงานให้'+dn,'walk');await go('metha',DN);setSt(2,dn);setTodo(t2,'done');setTodo(t3,'doing');
+  say('metha',dn+' '+ttl+' ดู AGENTS.md ก่อนนะ',2400);await wait(2500);
+  act(dv,ttl+' #'+id,'work');say(dv,'รับทราบ เริ่มเลย',1500);log(dv,'อ่าน AGENTS.md ของงานนี้ แล้วเริ่มทำ');await wait(1600);
   act('metha','กลับห้องประชุมใหญ่','walk');const mback=go('metha','M');await nback;rest('nisa');
-  say('tonkla','กำลังพิมพ์โค้ด…',2600);await wait(2800);
-  say('tonkla','เสร็จแล้ว ส่งสรุป',1400);setSt(3);setTodo(t3,'done');setTodo(t4,'doing');log('tonkla','แก้เสร็จ ส่งสรุปรอตรวจ');await wait(1200);
-  A.tonkla.carry='doc';act('tonkla','เดินไปส่งสรุปที่ต้อนรับ','walk');await go('tonkla','RF');
-  act('nisa','รับสรุป ส่งเข้า LINE 1:1');say('tonkla','สรุปงาน #'+id,1400);await wait(1400);A.tonkla.carry=null;
-  say('nisa','ส่งสรุปให้คุณทาง LINE 1:1 ค่ะ',2400,'line');setSt(4,'นิสา');setTodo(t4,'done');S.doing--;S.done++;renderDash();log('nisa','ส่งสรุปเข้า LINE 1:1 ของคุณ (ไม่ส่งออกกลุ่ม)');chat('nisa','สรุปงาน #'+id+' แก้ปุ่ม login บนมือถือ\n• อ่าน AGENTS.md แล้ว\n• แก้ที่ branch berryjam/'+id+'\n• เทสต์ผ่าน\nเปิดใน VS Code เพื่อตรวจได้ค่ะ');
-  act('tonkla','กลับที่นั่ง','walk');await go('tonkla','S_tonkla');finish('tonkla','แก้ปุ่ม login เสร็จ');setModel('tonkla','Sonnet');await wait(800);await mback;rest('metha');finish('nisa','ส่งสรุปแล้ว');
+  say(dv,'กำลังทำ…',2600);await wait(2800);
+  say(dv,'เสร็จแล้ว ส่งสรุป',1400);setSt(3);setTodo(t3,'done');setTodo(t4,'doing');log(dv,'ทำเสร็จ ส่งสรุปรอตรวจ');await wait(1200);
+  A[dv].carry='doc';act(dv,'เดินไปส่งสรุปที่ต้อนรับ','walk');await go(dv,'RF');
+  act('nisa','รับสรุป ส่งเข้า LINE 1:1');say(dv,'สรุปงาน #'+id,1400);await wait(1400);A[dv].carry=null;
+  say('nisa','ส่งสรุปให้คุณทาง LINE 1:1 ค่ะ',2400,'line');setSt(4,'นิสา');setTodo(t4,'done');S.doing--;S.done++;renderDash();log('nisa','ส่งสรุปเข้า LINE 1:1 ของคุณ (ไม่ส่งออกกลุ่ม)');chat('nisa','สรุปงาน #'+id+' '+ttl+'\n• อ่าน AGENTS.md แล้ว\n• แก้ที่ branch berryjam/'+id+'\n• เทสต์ผ่าน\nเปิดใน VS Code เพื่อตรวจได้ค่ะ');
+  act(dv,'กลับที่นั่ง','walk');await go(dv,'S_'+dv);finish(dv,ttl+' เสร็จ');setModel(dv,base);await wait(800);await mback;rest('metha');finish('nisa','ส่งสรุปแล้ว');
 }
-async function scenOut(){
-  const id=++counter;task={id,title:'ลูกค้าถามทำ landing page',owner:'นิสา',st:0,out:true};renderCard();S.rec++;S.doing++;renderDash();
-  const t1=addTodo('จดงานนอก #'+id+' จาก LINE ส่วนตัว','nisa',{state:'doing'}),t2=addTodo('ประเมินราคา landing page','mekhala',{note:'งานนอก'}),t3=addTodo('ร่างข้อความ + ใบเสนอราคา','nisa',{note:'คุณกดส่งเอง'});
+async function scenOut(o={}){
+  const id=++counter,ttl=o.title||'ลูกค้าถามทำ landing page',src=o.source||'line_dm';
+  task={id,title:ttl,owner:'นิสา',st:0,out:true,due:o.due};renderCard();S.rec++;S.doing++;renderDash();
+  const t1=addTodo('จดงานนอก #'+id+' ('+SRC[src]+')','nisa',{state:'doing'}),t2=addTodo('ประเมินราคา: '+ttl,'mekhala',{note:'งานนอก',time:o.due||null}),t3=addTodo('ร่างข้อความ + ใบเสนอราคา','nisa',{note:'คุณกดส่งเอง'});
   act('nisa','จดงานนอก #'+id);
-  say('nisa','LINE ส่วนตัว (ส่งต่อมาให้บอท): ลูกค้าถามทำ landing page',2800,'line');log('nisa','รับข้อความที่คุณส่งต่อจาก LINE ส่วนตัว');chat('me','(ส่งต่อจากลูกค้า) ขอทำ landing page 1 หน้า ราคาเท่าไหร่คะ');await wait(2900);
+  const intro={line_dm:'LINE ส่วนตัว (ส่งต่อมาให้บอท): '+ttl,web:'คุณเพิ่มงานนอกจากหน้าเว็บ: '+ttl,cli:'คุณสั่งงานนอกจาก VS Code: '+ttl}[src];
+  say('nisa',intro,2800,src==='line_dm'?'line':'note');log('nisa',{line_dm:'รับข้อความที่คุณส่งต่อจาก LINE ส่วนตัว',web:'รับงานนอกที่คุณเพิ่มจากหน้าเว็บ',cli:'รับงานนอกที่คุณสั่งจาก VS Code'}[src]);
+  if(src==='line_dm')chat('me','(ส่งต่อจากลูกค้า) '+ttl+' ราคาเท่าไหร่คะ');await wait(2900);
   setTodo(t1,'done');act('nisa','ถือโน้ตไปห้องเมธา','walk');A.nisa.carry='note';await go('nisa','TM');setSt(1,'เมธา');
   act('metha','รับงานนอกจากนิสา');say('nisa','งานนอกค่ะ ลูกค้ารอราคา',1500);await wait(1500);
   say('metha','ให้เมขลาประเมินราคา',1600);log('metha','จัดเป็นงานนอก ให้เมขลาประเมินราคา');await wait(1700);A.nisa.carry=null;
   act('nisa','กลับไปประจำที่ต้อนรับ','walk');const nback=go('nisa','R');
   A.metha.carry='note';act('metha','เดินไปส่งโน้ตให้เมขลา','walk');await go('metha','P3');setSt(2,'เมขลา');setTodo(t2,'doing');
-  say('metha','เมขลา ประเมินราคา landing page 1 หน้า',2300);await wait(2400);A.metha.carry=null;
+  say('metha','เมขลา ประเมินราคา: '+ttl,2300);await wait(2400);A.metha.carry=null;
   act('metha','กลับห้องประชุมใหญ่','walk');const mback=go('metha','M');
   act('mekhala','ประเมินราคา #'+id,'work');say('mekhala','กดเครื่องคิดเลข… ประมาณ 24 ชม.',2000);await wait(2100);
   const rateAns=await ask('mekhala','ประมาณ 24 ชม. ค่ะ งานนี้ใช้เรทปกติหรือเรทด่วนคะ?',['เรทปกติ 600/ชม.','เรทด่วน ×1.5 = 900/ชม.'],t2);const rate=rateAns.includes('900')?900:600,total=24*rate;
   task.quote='ตัวอย่างประเมิน: 24 ชม. × '+rate+' = '+total.toLocaleString('en-US')+' บาท (ตัวเลขสมมติ)';setSt(3);setTodo(t2,'done');setTodo(t3,'doing');log('mekhala','ประเมินเสร็จ ส่งให้นิสาร่าง');
   A.mekhala.carry='doc';act('mekhala','เดินไปส่งใบเสนอราคา','walk');await go('mekhala','RF');act('nisa','ร่างใบเสนอราคา');say('mekhala','ใบเสนอราคาค่ะ',1400);await wait(1400);A.mekhala.carry=null;
-  say('nisa','ร่างข้อความ + ใบเสนอราคาเสร็จ ให้คุณกดส่งเอง',2800,'note');setSt(4,'คุณ');setTodo(t3,'done');S.doing--;S.draft++;S.quote+=total;renderDash();chat('nisa','ร่างเสร็จแล้วค่ะ ข้อความด้านล่างคัดลอกไปส่งลูกค้าได้เลย (ราคาเป็นตัวอย่างสมมติ)');chat('nisa','สวัสดีค่ะ ขอบคุณที่สอบถามนะคะ งาน landing page 1 หน้า ประเมินประมาณ 24 ชั่วโมง ราคา '+total.toLocaleString('en-US')+' บาท ยินดีรายละเอียดเพิ่มเติมค่ะ');log('nisa','ร่างให้แล้ว รอคุณคัดลอกไปส่งลูกค้าเอง (ไม่ส่งอัตโนมัติ)');
+  say('nisa','ร่างข้อความ + ใบเสนอราคาเสร็จ ให้คุณกดส่งเอง',2800,'note');setSt(4,'คุณ');setTodo(t3,'done');S.doing--;S.draft++;S.quote+=total;renderDash();chat('nisa','ร่างเสร็จแล้วค่ะ ข้อความด้านล่างคัดลอกไปส่งลูกค้าได้เลย (ราคาเป็นตัวอย่างสมมติ)');chat('nisa','สวัสดีค่ะ ขอบคุณที่สอบถามนะคะ งาน '+ttl+' ประเมินประมาณ 24 ชั่วโมง ราคา '+total.toLocaleString('en-US')+' บาท ยินดีรายละเอียดเพิ่มเติมค่ะ');log('nisa','ร่างให้แล้ว รอคุณคัดลอกไปส่งลูกค้าเอง (ไม่ส่งอัตโนมัติ)');
   act('mekhala','กลับที่นั่ง','walk');await go('mekhala','S_mekhala');finish('mekhala','ประเมินเสร็จ '+total.toLocaleString('en-US'));await mback;rest('metha');await nback;finish('nisa','ร่างใบเสนอราคาแล้ว');await wait(600);
 }
 async function scenMeet(){
@@ -412,6 +449,35 @@ async function scenMeet(){
   who.forEach(k=>act(k,'กลับที่นั่ง','walk'));await Promise.all(who.map(k=>go(k,HOME[k])));
   who.forEach(k=>rest(k));rest('metha');setTodo(tdMeet,'done');log('metha','ปิดประชุม');
 }
+/* ---------- owner-created tasks: web form + VS Code terminal ---------- */
+const PROJECTS=['shop-web','admin-panel'],OWNERS=['tonkla','puifai','sairung','peach'];
+function createTask(s){const o={title:s.title,owner:s.owner||null,due:s.due||null,source:s.source,project:s.project||null};
+  Q.push(()=>s.type==='out'?scenOut(o):scenMain(o));idleSince=0;
+  log('nisa','งานใหม่เข้าคิว: '+s.title+' (จาก '+SRC[s.source]+')');return Q.length+(busy?1:0)}
+const addForm=document.getElementById('addForm'),bAdd=document.getElementById('bAdd');
+bAdd.onclick=()=>{addForm.hidden=!addForm.hidden;bAdd.setAttribute('aria-expanded',!addForm.hidden);if(!addForm.hidden)document.getElementById('fTitle').focus()};
+document.getElementById('fCancel').onclick=()=>{addForm.hidden=true;bAdd.setAttribute('aria-expanded','false')};
+addForm.onsubmit=e=>{e.preventDefault();const g=i=>document.getElementById(i).value.trim();
+  createTask({title:g('fTitle'),type:g('fType'),project:g('fProj'),due:g('fDue'),owner:g('fOwner'),source:'web'});
+  addForm.reset();addForm.hidden=true;bAdd.setAttribute('aria-expanded','false')};
+const termOut=document.getElementById('termOut'),termIn=document.getElementById('termIn');
+function tp(cls,t){const s=document.createElement('span');s.className=cls;s.textContent=t+'\n';termOut.appendChild(s);termOut.scrollTop=termOut.scrollHeight}
+function tokens(s){const o=[];s.replace(/"([^"]*)"|(\S+)/g,(m,a,b)=>{o.push(a!==undefined?a:b);return m});return o}
+function runCmd(line){tp('dim','$ '+line);const t=tokens(line);if(t[0]!=='berryjam'){tp('warn','ไม่รู้จักคำสั่ง (ลอง: berryjam help)');return}
+  const cmd=t[1]||'help',rest=t.slice(2),flags={},pos=[];for(let i=0;i<rest.length;i++){if(rest[i].startsWith('--')){flags[rest[i].slice(2)]=rest[i+1];i++}else pos.push(rest[i])}
+  if(cmd==='add'){const title=pos[0];if(!title){tp('warn','ต้องมีชื่องาน: berryjam add "ชื่องาน" [--project x] [--type main|out] [--due ...] [--owner ...]');return}
+    const type=flags.type||'main';if(!['main','out'].includes(type)){tp('warn','--type ต้องเป็น main หรือ out');return}
+    if(flags.project&&!PROJECTS.includes(flags.project)){tp('warn','ไม่รู้จักโปรเจกต์ "'+flags.project+'" ในทะเบียน ('+PROJECTS.join(', ')+')');tp('dim','ในระบบจริง Hub จะถามคุณกลับทาง LINE แทนการเดา');return}
+    if(flags.owner&&!OWNERS.includes(flags.owner)){tp('warn','--owner ใช้ได้: '+OWNERS.join(', '));return}
+    const n=createTask({title,type,project:flags.project,due:flags.due,owner:flags.owner,source:'cli'});
+    tp('ok','✓ รับงานแล้ว ('+(type==='out'?'งานนอก':'งานหลัก')+') ส่งให้นิสา'+(n>1?' · คิวที่ '+n:'')+(flags.due?' · กำหนดส่ง '+flags.due:''))}
+  else if(cmd==='todo'){const open=TODO.filter(x=>x.state!=='done');if(!open.length)tp('dim','ไม่มี Todo ค้าง');open.forEach(x=>tp('',(x.state==='doing'?'[~] ':x.state==='ask'?'[?] ':'[ ] ')+x.text+(x.time?'  ('+x.time+')':'')+'  — '+INFO[x.owner][0]))}
+  else if(cmd==='status'){Object.keys(INFO).forEach(k=>tp('',INFO[k][0].padEnd(8,' ')+(A[k].st.mode==='idle'?'-':A[k].st.mode).padEnd(6,' ')+' '+A[k].st.text))}
+  else if(cmd==='help'){tp('',"berryjam add \"ชื่องาน\" [--project p] [--type main|out] [--due เวลา] [--owner key]\nberryjam todo      ดู Todo ที่ค้าง\nberryjam status    สถานะทีม\n(ในโปรแกรมจริงมี: meet, answer, open <task-id>)")}
+  else tp('warn','ไม่รู้จัก "'+cmd+'" (ลอง: berryjam help)')}
+document.getElementById('termForm').onsubmit=e=>{e.preventDefault();const v=termIn.value.trim();if(v)runCmd(v)};
+tp('dim','Berry Jam CLI · เชื่อมกับ Hub แล้ว (จำลอง) · พิมพ์ berryjam help');
+
 /* ambient life: Maprang sweeps, Omsin fetches coffee when no scenario is running */
 let busy=false;const Q=[];let auto=true;
 async function ambient(){while(true){await wait(4000);if(busy)continue;
