@@ -117,8 +117,9 @@ canvas{width:100%;height:auto;display:block}
     <button class="pri" id="bMain">▶ งานหลัก (@JANNEY ในกลุ่ม LINE)</button>
     <button id="bOut">▶ งานนอก (ส่งต่อจาก LINE ส่วนตัว)</button>
     <button id="bMeet">▶ ประชุมใหญ่ (ทุกคน)</button>
-    <button id="bMeetD">▶ ประชุมทีมดีไซน์ (MR1)</button>
-    <button id="bMeetV">▶ ประชุมทีม Dev (MR2)</button>
+    <button id="bMeetD">▶ ประชุมย่อย: ดีไซน์</button>
+    <button id="bMeetV">▶ ประชุมย่อย: Dev</button>
+    <button id="bMeetB">▶ ประชุมย่อย 2 ทีมพร้อมกัน</button>
     <button id="bAuto" aria-pressed="true">⏸ หยุดเล่นอัตโนมัติ</button>
   </div>
   <div class="main">
@@ -162,8 +163,8 @@ canvas{width:100%;height:auto;display:block}
       <li><b>ทางลัด งานนอก ในแชท LINE 1:1:</b> กดปุ่มสีเขียวใต้แชท นิสาจะขอรายละเอียด แล้วข้อความถัดไปที่คุณพิมพ์ถือเป็นงานนอกทันที (ไม่ต้องใส่ #นอก) ถ้าพิมพ์ข้อความโดยไม่กดทางลัดและไม่ใส่ #หลัก หรือ #นอก นิสาจะถามยืนยันประเภทด้วยปุ่ม</li>
       <li><b>ถามเจ้าของเมื่อไม่แน่ใจ:</b> ตัวละครหยุด ขึ้นจุดม่วงเครื่องหมาย ? และถามในแชท LINE 1:1 ด้านบนพร้อมปุ่มตอบเร็ว งานรอจนกว่าคุณตอบ (ในเดโม ถ้าไม่กดใน 12 วินาที ระบบตอบให้เอง กด หยุดเล่นอัตโนมัติ เพื่อให้รอคุณจริง ๆ)</li>
       <li><b>ชิปโมเดล</b> ข้างชื่อตัวละคร (Haiku / Sonnet / Opus) เปลี่ยนตามความยากของงาน ตัวอย่างนี้สลับให้ดูทุกงานหลักอีกครั้ง ค่าจริงตั้งใน <code>models.json</code></li>
-      <li><b>ประชุม:</b> ประชุมย่อย/ทีมไปห้อง MR1 (ทีมดีไซน์) หรือ MR2 (ทีม Dev) ส่วนประชุมใหญ่ทุกคนไปห้องประชุมใหญ่ (มะปรางที่กำลังกวาดพื้นหยุดแล้วเข้าประชุมด้วย)</li>
-      <li><b>บีม (ธุรการ) นั่งที่ต้อนรับกับนิสา และกันต์ (HR) นั่งใกล้ต้อนรับ ตามแผนผังล่าสุด บีมเป็นคนร่างข้อความและใบเสนอราคา</b> นิสาเป็นคนแจ้งคุณทาง LINE; มะปรางเดินกวาดพื้นทั่วออฟฟิศตลอดเวลา; ห้องประชุมเล็ก A/B ขยายแล้ว ห้องน้ำและล็อกเกอร์ขนาดพอดีตัวละคร</li>
+      <li><b>ประชุม:</b> ประชุมย่อย/ทีมใช้ MR2 ก่อน ถ้า MR2 ไม่ว่างจึงใช้ MR1 ซึ่งกันต์ (HR) นั่งประจำอยู่ กันต์จะเดินไปพักที่ห้องพักผ่อนหรือแพนทรี แล้วกลับมาเมื่อประชุมเสร็จ ส่วนประชุมใหญ่ทุกคนไปห้องประชุมใหญ่ (มะปรางที่กำลังกวาดพื้นหยุดแล้วเข้าประชุมด้วย)</li>
+      <li><b>บีม (ธุรการ) นั่งที่ต้อนรับกับนิสา และเป็นคนร่างข้อความและใบเสนอราคา</b> นิสาเป็นคนแจ้งคุณทาง LINE; มะปรางเดินกวาดพื้นทั่วออฟฟิศตลอดเวลา; ห้องประชุมเล็ก A/B ขยายแล้ว ห้องน้ำและล็อกเกอร์ขนาดพอดีตัวละคร</li>
       <li><b>ตัวเลขราคาและ Dashboard เป็นข้อมูลจำลอง</b> ไม่ใช่ราคาหรือสถิติจริงของคุณ</li>
       <li><b>จุดกระพริบ:</b> เขียว = กำลังทำงาน, ฟ้า = กำลังเดินไปส่งงาน, เหลือง = อยู่ในประชุม (แสดงเวลาประชุมใน Todo และสถานะทีม) จุดเดียวกันขึ้นเหนือหัวตัวละครในฉากด้วย</li>
     </ul>
@@ -184,7 +185,7 @@ const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16);let r=(n>>16)+a,g=((n>>8
 /* ---------- walk graph (screen coords of the 1536x1024 plan) ---------- */
 const N={
  R:[255,702],RF:[470,770],H1:[580,730],H2:[580,520],H3:[580,340],H4:[600,268],CD:[640,265],CI:[540,288],TM:[450,290],MS:[345,288],CA:[395,292],CB:[505,292],MW:[320,205],M:[440,172],
- MAD:[520,370],MAs:[250,430],MA1:[200,430],MA3:[400,430],MA4:[450,430],MBD:[520,520],MBs:[250,578],MB1:[200,578],MB3:[400,578],MB4:[450,578],S_kan:[550,746],S_beem:[365,702],K1:[330,172],K2:[385,172],K3:[495,172],K4:[550,172],K5:[330,292],K6:[385,292],K7:[440,292],K8:[495,292],K9:[550,292],K10:[600,292],
+ MAD:[520,370],MAs:[250,430],MA1:[200,430],MA3:[400,430],MA4:[450,430],MBD:[520,520],MBs:[250,578],MB1:[200,578],MB3:[400,578],MB4:[450,578],S_kan:[225,432],S_beem:[365,702],K1:[330,172],K2:[385,172],K3:[495,172],K4:[550,172],K5:[330,292],K6:[385,292],K7:[440,292],K8:[495,292],K9:[550,292],K10:[600,292],
  OW1:[665,345],OW2:[665,480],P1:[875,252],J1:[875,345],P2:[875,393],J2:[875,480],P3:[875,533],J3:[875,612],E1:[1095,345],E2:[1095,480],
  S_sairung:[775,252],S_peach:[975,252],S_tonkla:[775,393],S_puifai:[975,393],S_mekhala:[775,533],S_omsin:[975,533],
  CH:[880,670],CHE:[960,690],PA0:[1010,705],PA1:[1090,722],PA2:[1200,722],PA3:[1290,790],PA4:[1190,812],
@@ -194,7 +195,7 @@ const E=[['R','RF'],['RF','H1'],['H1','H2'],['H2','H3'],['H3','H4'],['H4','CD'],
  ['H3','MAD'],['MAD','MA4'],['MA4','MA3'],['MA3','MAs'],['MAs','MA1'],['H2','MBD'],['MBD','MB4'],['MB4','MB3'],['MB3','MBs'],['MBs','MB1'],['H3','OW1'],['OW1','J1'],['H2','OW2'],['OW2','J2'],['J1','P1'],['J1','P2'],['P2','J2'],['J2','P3'],['P3','J3'],
  ['S_sairung','P1'],['S_peach','P1'],['S_tonkla','P2'],['S_puifai','P2'],['S_mekhala','P3'],['S_omsin','P3'],
  ['J1','E1'],['J2','E2'],['J3','CH'],['CH','CHE'],['CHE','PA0'],['PA0','PA1'],['PA1','PA2'],['PA2','PA3'],['PA3','PA4'],['PA4','PA1'],
- ['H1','LNG'],['LNG','LNG2'],['E1','RC'],['RC','ST'],['R','S_beem'],['S_beem','RF'],['S_kan','H1'],['S_kan','RF'],['MW','K1'],['K1','K2'],['K2','M'],['M','K3'],['K3','K4'],['K5','K6'],['K6','K7'],['K7','K8'],['K8','K9'],['K9','K10'],['CI','K9']];
+ ['H1','LNG'],['LNG','LNG2'],['E1','RC'],['RC','ST'],['R','S_beem'],['S_beem','RF'],['S_kan','MAs'],['S_kan','MA1'],['MW','K1'],['K1','K2'],['K2','M'],['M','K3'],['K3','K4'],['K5','K6'],['K6','K7'],['K7','K8'],['K8','K9'],['K9','K10'],['CI','K9']];
 const ADJ={};E.forEach(([a,b])=>{(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[]).push(a)});
 const dist=(a,b)=>Math.hypot(N[a][0]-N[b][0],N[a][1]-N[b][1]);
 function route(a,b){ // dijkstra
@@ -304,9 +305,9 @@ FUR.push({y:250,draw(c){c.fillStyle='rgba(0,0,0,.10)';c.beginPath();c.ellipse(44
   c.fillStyle='#b98a58';c.beginPath();c.ellipse(440,232,100,34,0,0,7);c.fill();c.fillStyle='#e0b585';c.beginPath();c.ellipse(440,214,100,34,0,0,7);c.fill()}});
 chairBack(440,172);[[360,190],[520,190]].forEach(([x,y])=>FUR.push({y:y,draw(c){c.fillStyle='#3a3a48';rr(c,x-18,y-36,36,32,12);c.fill()}}));
 // meeting rooms
-box(300,385,120,30,26,'#f4f1ee');box(300,533,120,30,26,'#f4f1ee');plant(140,332);plant(140,480);
+box(300,385,120,30,26,'#f4f1ee');box(300,533,120,30,26,'#f4f1ee');plant(140,332);plant(140,480);chairBack(225,432);
 // reception counter + plants
-box(190,790,250,40,40,'#fbf6f0',c=>{monitor(215,746)(c);monitor(335,746)(c)});chairBack(255,702);chairBack(365,702);box(500,792,100,30,28,'#f4f1ee',monitor(525,750));chairBack(550,746);
+box(190,790,250,40,40,'#fbf6f0',c=>{monitor(215,746)(c);monitor(335,746)(c)});chairBack(255,702);chairBack(365,702);
 plant(100,684,1.2);plant(140,790,1.1);plant(630,560,1.2);
 // lounge
 blobSeat(450,890,'#9b86d8');blobSeat(610,884,'#8b74d0');FUR.push({y:890,draw(c){c.fillStyle='#d9b283';c.beginPath();c.ellipse(532,868,28,12,0,0,7);c.fill();c.fillRect(530,868,4,14)}});plant(700,904,1.3);plant(360,904);
@@ -493,17 +494,34 @@ async function scenMeetAll(){
   await disperse(who);sweepHold=false;rest('metha');setTodo(tdMeet,'done');log('metha','ปิดประชุมใหญ่');
 }
 /* small / team meetings: MR1 (design) and MR2 (dev) */
+const ROOM={MR1:{spots:['MA3','MA4'],free:true},MR2:{spots:['MB1','MBs'],free:true}};
+let kanAway=false,kanSpot=0;
+async function evictKan(){
+  if(kanAway)return;kanAway=true;const lounge=kanSpot++%2===0,place=lounge?'ห้องพักผ่อน':'แพนทรี';
+  act('kan','MR2 ไม่ว่าง เดินไป'+place,'walk');say('kan','ห้องประชุมถูกใช้ ขอไปนั่ง'+place+'นะคะ',2200);log('kan','ย้ายจาก MR1 ไป'+place+' (MR2 ไม่ว่าง)');
+  await go('kan',lounge?'LNG2':'PA4');act('kan','พักที่'+place,'idle')}
+async function kanBack(){
+  if(!kanAway)return;act('kan','กลับไปนั่ง MR1','walk');await go('kan',HOME.kan);kanAway=false;rest('kan')}
+async function useRoom(){
+  while(true){
+    if(ROOM.MR2.free){ROOM.MR2.free=false;return 'MR2'}
+    if(ROOM.MR1.free){ROOM.MR1.free=false;await evictKan();return 'MR1'}
+    await wait(500)}}
+async function releaseRoom(r){ROOM[r].free=true;if(r==='MR1')await kanBack()}
 async function scenMeetTeam(team){
   const cfg={
-    design:{room:'MR1',who:['sairung','puifai'],spot:{sairung:'MA1',puifai:'MAs'},time:'10:30–11:00',title:'ประชุมทีมดีไซน์',lines:[['sairung','ร่างหน้าใหม่ ดูสีนี้ไหม'],['puifai','ขอปรับให้ใช้งานง่ายขึ้นหน่อยค่ะ']]},
-    dev:{room:'MR2',who:['tonkla','peach'],spot:{tonkla:'MB1',peach:'MBs'},time:'11:00–11:30',title:'ประชุมทีม Dev',lines:[['tonkla','ต้อง deploy เวอร์ชันนี้ก่อนไหม'],['peach','เช็กเครือข่ายให้แล้ว deploy ได้']]}}[team];
+    design:{who:['sairung','puifai'],time:'10:30–11:00',title:'ประชุมย่อยทีมดีไซน์',lines:[['sairung','ร่างหน้าใหม่ ดูสีนี้ไหม'],['puifai','ขอปรับให้ใช้งานง่ายขึ้นหน่อยค่ะ']]},
+    dev:{who:['tonkla','peach'],time:'11:00–11:30',title:'ประชุมย่อยทีม Dev',lines:[['tonkla','ต้อง deploy เวอร์ชันนี้ก่อนไหม'],['peach','เช็กเครือข่ายให้แล้ว deploy ได้']]}}[team];
+  const room=await useRoom(),sp=ROOM[room].spots,spot={[cfg.who[0]]:sp[0],[cfg.who[1]]:sp[1]};
   S.meet++;renderDash();
-  const td=addTodo(cfg.title+' · '+cfg.room,cfg.who[0],{time:cfg.time,state:'doing'});log(cfg.who[0],'เรียกประชุมย่อยที่ '+cfg.room+' '+cfg.time);
-  await gather(cfg.title,cfg.time,cfg.who,cfg.spot);
+  const td=addTodo(cfg.title+' · '+room,cfg.who[0],{time:cfg.time,state:'doing'});log(cfg.who[0],'เรียกประชุมย่อยที่ '+room+' '+cfg.time);
+  await gather(cfg.title,cfg.time,cfg.who,spot);
   for(const [k,t] of cfg.lines){say(k,t,2000);await wait(2100)}
-  await disperse(cfg.who);setTodo(td,'done');log(cfg.who[0],'ปิดประชุม '+cfg.room);
+  await disperse(cfg.who);setTodo(td,'done');log(cfg.who[0],'ปิดประชุม '+room);await releaseRoom(room);
 }
 const scenMeetDesign=()=>scenMeetTeam('design'),scenMeetDev=()=>scenMeetTeam('dev');
+/* two team meetings at once: the first takes MR2, the second finds it busy and takes MR1 */
+async function scenMeetBoth(){await Promise.all([scenMeetTeam('design'),wait(1200).then(()=>scenMeetTeam('dev'))])}
 /* ---------- owner-created tasks: web form + VS Code terminal ---------- */
 const PROJECTS=['shop-web','admin-panel'],OWNERS=['tonkla','puifai','sairung','peach'];
 function createTask(s){const o={title:s.title,owner:s.owner||null,due:s.due||null,source:s.source,project:s.project||null};
@@ -560,7 +578,7 @@ const ZONE=n=>/^PA/.test(n)?'แพนทรี':/^(CH|CHE)$/.test(n)?'โถง
 const PATROL=['PA2','PA4','PA1','PA0','CHE','CH','J3','J2','OW2','H2','MBD','MBs','MBD','H2','H1','RF','LNG','LNG2','LNG','H1','H3','MAD','MAs','MAD','H3','OW1','J1','E1','RC','ST','RC','E1','J1','J2','E2','J2','J3','CH','CHE','PA0','PA1','PA3'];
 A.maprang.spd=.55;A.maprang.sweep=true;
 async function sweeper(){await wait(1200);while(true){for(const n of PATROL){while(sweepHold)await wait(300);act('maprang','กวาดพื้น · '+ZONE(n),'work');await go('maprang',n)}}}
-const CYC=[scenMain,scenOut,scenMeetDesign,scenMain,scenMeetDev,scenOut,scenMeetAll];let ci=0,idleSince=0;
+const CYC=[scenMain,scenOut,scenMeetDesign,scenMain,scenMeetBoth,scenOut,scenMeetAll];let ci=0,idleSince=0;
 async function runner(){while(true){if(Q.length){busy=true;const f=Q.shift();try{await f()}catch(e){console.error(e)}busy=false;await wait(1500)}
   else{await wait(300);if(auto&&!REDUCE){const n=Date.now();if(!idleSince)idleSince=n;if(n-idleSince>5000){Q.push(CYC[ci++%CYC.length]);idleSince=0}}else idleSince=0}}}
 document.getElementById('bMain').onclick=()=>{Q.push(scenMain);idleSince=0};
@@ -568,6 +586,7 @@ document.getElementById('bOut').onclick=()=>{Q.push(scenOut);idleSince=0};
 document.getElementById('bMeet').onclick=()=>{Q.push(scenMeetAll);idleSince=0};
 document.getElementById('bMeetD').onclick=()=>{Q.push(scenMeetDesign);idleSince=0};
 document.getElementById('bMeetV').onclick=()=>{Q.push(scenMeetDev);idleSince=0};
+document.getElementById('bMeetB').onclick=()=>{Q.push(scenMeetBoth);idleSince=0};
 const bAuto=document.getElementById('bAuto');bAuto.onclick=()=>{auto=!auto;bAuto.setAttribute('aria-pressed',auto);bAuto.textContent=auto?'⏸ หยุดเล่นอัตโนมัติ':'▶ เล่นอัตโนมัติ'};
 
 (async()=>{try{await Promise.race([document.fonts.load('600 24px "Noto Sans Thai"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
