@@ -40,3 +40,10 @@ def apply_edits(im):
     patch(im,(120,95,230,175),bean)
     patch(im,(830,585,935,672),bubbles)
     patch(im,(1075,590,1165,665),heart)
+
+def paper_fix(a,x0,y0):
+    """Force the white paper held by Puifai to stay opaque (its margin is almost the background colour)."""
+    from PIL import ImageDraw, ImageChops
+    m=Image.new('L',a.size,0)
+    ImageDraw.Draw(m).polygon([(x-x0,y-y0) for x,y in [(481,772),(565,783),(550,896),(482,892),(472,843)]],fill=255)
+    return ImageChops.lighter(a,m)

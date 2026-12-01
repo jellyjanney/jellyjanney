@@ -31,6 +31,8 @@ for k,(x0,y0,x1,y1) in chars.items():
     for y in range(h):
         for x in range(w):
             if mp[x,y]==128: ap[x,y]=255
+    from edits import paper_fix
+    if k=='puifai': a=paper_fix(a,x0,y0)
     out=c.convert('RGBA'); out.putalpha(a)
     bb=a.getbbox(); out=out.crop(bb)
     s=240/out.size[1]

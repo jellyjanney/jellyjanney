@@ -36,6 +36,8 @@ for k,((x0,y0,x1,y1),pc) in chars.items():
     keep=[i for i,v in areas.items() if i==big or v>=1100]
     a=Image.fromarray((np.isin(lab,keep)*255).astype('uint8'))
     a=a.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.0))   # trim cream fringe, soften edge
+    from edits import paper_fix
+    if k=='puifai': a=paper_fix(a,x0,y0)
     out=c.convert('RGBA'); out.putalpha(a); out=out.crop(a.getbbox())
     ow,oh=out.size
     head=out.crop((0,0,ow,int(oh*0.70)))                                       # head + accessories only
