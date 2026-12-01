@@ -38,6 +38,8 @@ canvas{width:100%;height:auto;display:block}
 .tmrow img{width:30px;height:30px;flex:none}
 .tmrow .nm{min-width:0;flex:1;line-height:1.25}
 .tmrow .nm b{font-size:.82rem}.tmrow .nm small{display:block;font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdl{display:inline-block;font-size:.66rem;font-weight:600;border-radius:5px;padding:0 5px;margin-left:4px;background:var(--accent-soft);color:var(--accent);vertical-align:1px;transition:.3s}
+.mdl.deep{background:#312e81;color:#fff}
 .dot{width:11px;height:11px;border-radius:50%;flex:none;background:#b9b0c0}
 .dot.work{background:#22c55e;animation:blink 1s infinite}
 .dot.walk{background:#3b82f6;animation:blink 1.6s infinite}
@@ -104,6 +106,7 @@ canvas{width:100%;height:auto;display:block}
     <ul>
       <li><b>Head Signature 3 ตัวแก้ให้ตรงเอกสาร:</b> นิสา = เมล็ดกาแฟ, มะปราง = ฟองสบู่, กันต์ = หัวใจจิ๋ว (ในภาพเดิมเป็นลูกบอลเฉย ๆ) ตัวอื่น ๆ ตรงกับเอกสารอยู่แล้ว</li>
       <li><b>ตัวละครเดินด้วยท่าเด้งก้าว</b> เพราะภาพมีมุมหน้าตรงเดียว ท่าอื่นในเอกสาร (จิบกาแฟ, กดเครื่องคิดเลข, กอดอก ฯลฯ) ต้องมีภาพเพิ่มเป็นท่า ๆ</li>
+      <li><b>ชิปโมเดล</b> ข้างชื่อตัวละคร (Haiku / Sonnet / Opus) เปลี่ยนตามความยากของงาน ตัวอย่างนี้สลับให้ดูทุกงานหลักอีกครั้ง ค่าจริงตั้งใน <code>models.json</code></li>
       <li><b>ตัวเลขราคาและ Dashboard เป็นข้อมูลจำลอง</b> ไม่ใช่ราคาหรือสถิติจริงของคุณ</li>
       <li><b>จุดกระพริบ:</b> เขียว = กำลังทำงาน, ฟ้า = กำลังเดินไปส่งงาน, เหลือง = อยู่ในประชุม (แสดงเวลาประชุมใน Todo และสถานะทีม) จุดเดียวกันขึ้นเหนือหัวตัวละครในฉากด้วย</li>
     </ul>
@@ -298,12 +301,14 @@ function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;step(dt);
 const DEF={nisa:'รอรับงานที่ต้อนรับ',metha:'ดูภาพรวมทีม',mekhala:'พร้อมประเมินราคา',sairung:'ว่าง',peach:'ว่าง',tonkla:'ว่าง',puifai:'ว่าง',omsin:'ว่าง',maprang:'ดูแลความสะอาด',kan:'ว่าง',beem:'จัดเอกสาร'};
 const tmList=document.getElementById('tmList');
 Object.keys(INFO).forEach(k=>{const d=document.createElement('div');d.className='tmrow';d.id='row-'+k;
-  d.innerHTML='<img alt="" src="'+IMG.head[k]+'"><div class="nm"><b>'+INFO[k][0]+'</b> <span class="hint">'+INFO[k][1]+'</span><small></small></div><i class="dot"></i>';tmList.appendChild(d)});
+  d.innerHTML='<img alt="" src="'+IMG.head[k]+'"><div class="nm"><b>'+INFO[k][0]+'</b> <span class="hint">'+INFO[k][1]+'</span><span class="mdl"></span><small></small></div><i class="dot"></i>';tmList.appendChild(d)});
+const MODEL={nisa:'Haiku',metha:'Sonnet',mekhala:'Sonnet',sairung:'Sonnet',peach:'Sonnet',tonkla:'Sonnet',puifai:'Sonnet',omsin:'Haiku',maprang:'Haiku',kan:'Haiku',beem:'Haiku'};
+function setModel(k,m){MODEL[k]=m;const c=document.querySelector('#row-'+k+' .mdl');c.textContent=m;c.className='mdl'+(m==='Opus'?' deep':'')}
 function paintRow(k){const s=A[k].st,r=document.getElementById('row-'+k);r.querySelector('small').textContent=s.text;r.querySelector('.dot').className='dot '+s.mode}
 function act(k,text,mode='work'){A[k].st={text,mode};paintRow(k)}
 function rest(k){act(k,DEF[k],'idle')}
 function finish(k,text){act(k,text,'done');setTimeout(()=>{if(A[k].st.text===text)rest(k)},2500)}
-Object.keys(A).forEach(k=>{A[k].st={text:DEF[k],mode:'idle'};paintRow(k)});
+Object.keys(A).forEach(k=>{A[k].st={text:DEF[k],mode:'idle'};paintRow(k);setModel(k,MODEL[k])});
 const TODO=[];let tdId=0;
 function renderTodo(){document.getElementById('todo').innerHTML=TODO.map(t=>'<li class="'+t.state+'"><span class="ck"></span><span class="tx">'+t.text+(t.time?'<span class="time">'+t.time+'</span>':'')+'<small>'+INFO[t.owner][0]+(t.note?' · '+t.note:'')+'</small></span></li>').join('')}
 function addTodo(text,owner,o={}){const t={id:++tdId,text,owner,state:o.state||'todo',time:o.time||null,note:o.note||''};TODO.push(t);
@@ -334,7 +339,7 @@ async function scenMain(){
   say('nisa','รับงานค่ะ จดลงบอร์ด #'+id,1500);await wait(1500);
   setTodo(t1,'done');setTodo(t2,'doing');act('nisa','ถือโน้ตไปห้องเมธา','walk');A.nisa.carry='note';await go('nisa','TM');setSt(1,'เมธา');log('nisa','ส่งโน้ตงานให้เมธา');
   act('metha','รับงานจากนิสา');say('nisa','มีงานหลักเข้าค่ะ',1400);await wait(1500);
-  say('metha','Frontend → มอบต้นกล้า',1600);log('metha','จัดเป็นงานหลัก มอบให้ต้นกล้า');await wait(1700);
+  const heavy=id%2===1;say('metha','Frontend → มอบต้นกล้า',1600);log('metha','จัดเป็นงานหลัก มอบให้ต้นกล้า · ความยาก '+(heavy?'สูง → ใช้ Opus':'ปานกลาง → ใช้ Sonnet'));setModel('metha','Sonnet');setModel('tonkla',heavy?'Opus':'Sonnet');await wait(1700);
   A.nisa.carry=null;act('nisa','กลับไปประจำที่ต้อนรับ','walk');const nback=go('nisa','R');
   act('metha','เดินไปมอบงานให้ต้นกล้า','walk');await go('metha','P2');setSt(2,'ต้นกล้า');setTodo(t2,'done');setTodo(t3,'doing');
   say('metha','ต้นกล้า ปุ่ม login บนมือถือ ดู AGENTS.md ก่อนนะ',2400);await wait(2500);
@@ -345,7 +350,7 @@ async function scenMain(){
   A.tonkla.carry='doc';act('tonkla','เดินไปส่งสรุปที่ต้อนรับ','walk');await go('tonkla','RF');
   act('nisa','รับสรุป ส่งเข้า LINE 1:1');say('tonkla','สรุปงาน #'+id,1400);await wait(1400);A.tonkla.carry=null;
   say('nisa','ส่งสรุปให้คุณทาง LINE 1:1 ค่ะ',2400,'line');setSt(4,'นิสา');setTodo(t4,'done');S.doing--;S.done++;renderDash();log('nisa','ส่งสรุปเข้า LINE 1:1 ของคุณ (ไม่ส่งออกกลุ่ม)');
-  act('tonkla','กลับที่นั่ง','walk');await go('tonkla','S_tonkla');finish('tonkla','แก้ปุ่ม login เสร็จ');await wait(800);await mback;rest('metha');finish('nisa','ส่งสรุปแล้ว');
+  act('tonkla','กลับที่นั่ง','walk');await go('tonkla','S_tonkla');finish('tonkla','แก้ปุ่ม login เสร็จ');setModel('tonkla','Sonnet');await wait(800);await mback;rest('metha');finish('nisa','ส่งสรุปแล้ว');
 }
 async function scenOut(){
   const id=++counter;task={id,title:'ลูกค้าถามทำ landing page',owner:'นิสา',st:0,out:true};renderCard();S.rec++;S.doing++;renderDash();
