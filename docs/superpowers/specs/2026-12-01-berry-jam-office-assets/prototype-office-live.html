@@ -56,6 +56,12 @@ canvas{width:100%;height:auto;display:block}
 .msg.me .b{background:#8de055}
 .qr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:6px}
 .qr button{font-size:.8rem;padding:3px 12px;border-width:1.5px;background:var(--card)}
+.short{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.sc{background:#06c755;border-color:#06c755;color:#fff;font-size:.85rem;padding:3px 16px}
+.sc.on{outline:3px solid #9be3b6}
+.msgform{display:flex;gap:6px;margin-top:8px}
+.msgform input{flex:1;min-width:0;font:inherit;font-size:.85rem;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.msgform button{font-size:.8rem;padding:3px 14px;border-width:1.5px}
 @keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 currentColor}50%{opacity:.25}}
 .todo{list-style:none;margin:0;padding:0}
 .todo li{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-top:1px dashed var(--line);font-size:.82rem;line-height:1.35}
@@ -118,7 +124,9 @@ canvas{width:100%;height:auto;display:block}
   <div class="main">
     <div class="cvw"><canvas id="cv" width="1536" height="1250" aria-label="ออฟฟิศ Berry Jam มีตัวละครเดินไปมาระหว่างห้อง"></canvas></div>
     <aside class="side" aria-live="polite">
-      <section class="box"><h2>LINE 1:1 <span class="hint">แชทกับบอท Berry Jam</span></h2><div class="chat" id="chat"></div><div class="qr" id="qr"></div></section>
+      <section class="box"><h2>LINE 1:1 <span class="hint">แชทกับบอท Berry Jam</span></h2><div class="chat" id="chat"></div><div class="qr" id="qr"></div>
+        <div class="short"><span class="hint">ทางลัด</span><button type="button" class="sc" id="scOut">งานนอก</button></div>
+        <form class="msgform" id="msgForm"><input id="msgIn" aria-label="พิมพ์ข้อความถึงบอท" placeholder="พิมพ์ข้อความถึงบอท…" autocomplete="off"><button type="submit">ส่ง</button></form></section>
       <section class="box"><h2>สถานะทีม <span class="hint">จุดกระพริบ = กำลังทำ</span></h2><div id="tmList"></div></section>
       <section class="box"><h2>Todo <button class="mini" id="bAdd" type="button" aria-expanded="false">+ เพิ่มงาน</button></h2>
         <form class="form" id="addForm" hidden>
@@ -151,6 +159,7 @@ canvas{width:100%;height:auto;display:block}
     <ul>
       <li><b>Head Signature 3 ตัวแก้ให้ตรงเอกสาร:</b> นิสา = เมล็ดกาแฟ, มะปราง = ฟองสบู่, กันต์ = หัวใจจิ๋ว (ในภาพเดิมเป็นลูกบอลเฉย ๆ) ตัวอื่น ๆ ตรงกับเอกสารอยู่แล้ว</li>
       <li><b>ตัวละครเดินด้วยท่าเด้งก้าว</b> เพราะภาพมีมุมหน้าตรงเดียว ท่าอื่นในเอกสาร (จิบกาแฟ, กดเครื่องคิดเลข, กอดอก ฯลฯ) ต้องมีภาพเพิ่มเป็นท่า ๆ</li>
+      <li><b>ทางลัด งานนอก ในแชท LINE 1:1:</b> กดปุ่มสีเขียวใต้แชท นิสาจะขอรายละเอียด แล้วข้อความถัดไปที่คุณพิมพ์ถือเป็นงานนอกทันที (ไม่ต้องใส่ #นอก) ถ้าพิมพ์ข้อความโดยไม่กดทางลัดและไม่ใส่ #หลัก หรือ #นอก นิสาจะถามยืนยันประเภทด้วยปุ่ม</li>
       <li><b>ถามเจ้าของเมื่อไม่แน่ใจ:</b> ตัวละครหยุด ขึ้นจุดม่วงเครื่องหมาย ? และถามในแชท LINE 1:1 ด้านบนพร้อมปุ่มตอบเร็ว งานรอจนกว่าคุณตอบ (ในเดโม ถ้าไม่กดใน 12 วินาที ระบบตอบให้เอง กด หยุดเล่นอัตโนมัติ เพื่อให้รอคุณจริง ๆ)</li>
       <li><b>ชิปโมเดล</b> ข้างชื่อตัวละคร (Haiku / Sonnet / Opus) เปลี่ยนตามความยากของงาน ตัวอย่างนี้สลับให้ดูทุกงานหลักอีกครั้ง ค่าจริงตั้งใน <code>models.json</code></li>
       <li><b>ประชุม:</b> ประชุมย่อย/ทีมไปห้อง MR1 (ทีมดีไซน์) หรือ MR2 (ทีม Dev) ส่วนประชุมใหญ่ทุกคนไปห้องประชุมใหญ่ (มะปรางที่กำลังกวาดพื้นหยุดแล้วเข้าประชุมด้วย)</li>
@@ -412,14 +421,14 @@ function log(who,t){const li=document.createElement('li');li.innerHTML='<b>'+INF
 let counter=127;
 
 /* ---------- scenarios ---------- */
-const SRC={line_group:'LINE กลุ่ม',line_dm:'LINE 1:1',web:'หน้าเว็บ',cli:'VS Code'};
+const SRC={line_group:'LINE กลุ่ม',line_dm:'LINE 1:1',line_chat:'LINE 1:1',web:'หน้าเว็บ',cli:'VS Code'};
 async function scenMain(o={}){
   const id=++counter,dv=o.owner||'tonkla',DN={sairung:'P1',peach:'P1',tonkla:'P2',puifai:'P2'}[dv]||'P2',dn=INFO[dv][0],base=MODEL[dv],ttl=o.title||'แก้ปุ่ม login บนมือถือ',src=o.source||'line_group';
   task={id,title:ttl+(o.project?' ('+o.project+')':''),owner:'นิสา',st:0,out:false,due:o.due};renderCard();S.rec++;S.doing++;renderDash();
   const t1=addTodo('จดงาน #'+id+' ('+SRC[src]+')','nisa',{state:'doing'}),t2=addTodo('แจกงานให้ทีม','metha'),t3=addTodo(ttl,dv,{note:'ตาม AGENTS.md',time:o.due||null}),t4=addTodo('ส่งสรุปให้ JANNEY ทาง LINE 1:1','nisa');
   act('nisa','จดงาน #'+id);
-  const intro={line_group:'LINE กลุ่ม: “@JANNEY '+ttl+'”',web:'คุณเพิ่มงานจากหน้าเว็บ: '+ttl,cli:'คุณสั่งจาก VS Code: '+ttl}[src];
-  say('nisa',intro,2600,src==='line_group'?'line':'note');log('nisa',{line_group:'รับข้อความจากกลุ่ม LINE ที่แท็ก @JANNEY',web:'รับงานที่คุณเพิ่มจากหน้าเว็บ',cli:'รับงานที่คุณสั่งจาก VS Code (berryjam add)'}[src]);await wait(2700);
+  const intro={line_group:'LINE กลุ่ม: “@JANNEY '+ttl+'”',line_chat:'คุณพิมพ์ในแชท LINE 1:1: '+ttl,web:'คุณเพิ่มงานจากหน้าเว็บ: '+ttl,cli:'คุณสั่งจาก VS Code: '+ttl}[src];
+  say('nisa',intro,2600,src==='line_group'?'line':'note');log('nisa',{line_group:'รับข้อความจากกลุ่ม LINE ที่แท็ก @JANNEY',line_chat:'รับงานที่คุณพิมพ์ในแชท LINE 1:1',web:'รับงานที่คุณเพิ่มจากหน้าเว็บ',cli:'รับงานที่คุณสั่งจาก VS Code (berryjam add)'}[src]);await wait(2700);
   say('nisa','รับงานค่ะ จดลงบอร์ด #'+id,1500);await wait(1500);
   if(!o.source&&id%2===0){const pj=await ask('nisa','ข้อความ “'+ttl+'” เกี่ยวกับโปรเจกต์ไหนคะ?',['shop-web','admin-panel'],t1);log('nisa','เจ้าของตอบ: โปรเจกต์ '+pj);task.title+=' ('+pj+')';renderCard()}
   setTodo(t1,'done');setTodo(t2,'doing');act('nisa','ถือโน้ตไปห้องเมธา','walk');A.nisa.carry='note';await go('nisa','TM');setSt(1,'เมธา');log('nisa','ส่งโน้ตงานให้เมธา');
@@ -442,8 +451,8 @@ async function scenOut(o={}){
   task={id,title:ttl,owner:'นิสา',st:0,out:true,due:o.due};renderCard();S.rec++;S.doing++;renderDash();
   const t1=addTodo('จดงานนอก #'+id+' ('+SRC[src]+')','nisa',{state:'doing'}),t2=addTodo('ประเมินราคา: '+ttl,'mekhala',{note:'งานนอก',time:o.due||null}),t3=addTodo('ร่างข้อความ + ใบเสนอราคา','beem',{note:'คุณกดส่งเอง'});
   act('nisa','จดงานนอก #'+id);
-  const intro={line_dm:'LINE ส่วนตัว (ส่งต่อมาให้บอท): '+ttl,web:'คุณเพิ่มงานนอกจากหน้าเว็บ: '+ttl,cli:'คุณสั่งงานนอกจาก VS Code: '+ttl}[src];
-  say('nisa',intro,2800,src==='line_dm'?'line':'note');log('nisa',{line_dm:'รับข้อความที่คุณส่งต่อจาก LINE ส่วนตัว',web:'รับงานนอกที่คุณเพิ่มจากหน้าเว็บ',cli:'รับงานนอกที่คุณสั่งจาก VS Code'}[src]);
+  const intro={line_dm:'LINE ส่วนตัว (ส่งต่อมาให้บอท): '+ttl,line_chat:'คุณพิมพ์งานนอกในแชท LINE 1:1: '+ttl,web:'คุณเพิ่มงานนอกจากหน้าเว็บ: '+ttl,cli:'คุณสั่งงานนอกจาก VS Code: '+ttl}[src];
+  say('nisa',intro,2800,src==='line_dm'?'line':'note');log('nisa',{line_dm:'รับข้อความที่คุณส่งต่อจาก LINE ส่วนตัว',line_chat:'รับงานนอกที่คุณพิมพ์ในแชท LINE 1:1',web:'รับงานนอกที่คุณเพิ่มจากหน้าเว็บ',cli:'รับงานนอกที่คุณสั่งจาก VS Code'}[src]);
   if(src==='line_dm')chat('me','(ส่งต่อจากลูกค้า) '+ttl+' ราคาเท่าไหร่คะ');await wait(2900);
   setTodo(t1,'done');act('nisa','ถือโน้ตไปห้องเมธา','walk');A.nisa.carry='note';await go('nisa','TM');setSt(1,'เมธา');
   act('metha','รับงานนอกจากนิสา');say('nisa','งานนอกค่ะ ลูกค้ารอราคา',1500);await wait(1500);
@@ -506,6 +515,25 @@ document.getElementById('fCancel').onclick=()=>{addForm.hidden=true;bAdd.setAttr
 addForm.onsubmit=e=>{e.preventDefault();const g=i=>document.getElementById(i).value.trim();
   createTask({title:g('fTitle'),type:g('fType'),project:g('fProj'),due:g('fDue'),owner:g('fOwner'),source:'web'});
   addForm.reset();addForm.hidden=true;bAdd.setAttribute('aria-expanded','false')};
+/* ---------- LINE 1:1 shortcut "งานนอก" and typed messages ---------- */
+const scOut=document.getElementById('scOut'),msgForm=document.getElementById('msgForm'),msgIn=document.getElementById('msgIn');
+let awaitingOut=false,awaitTimer=null;
+function endAwait(){awaitingOut=false;clearTimeout(awaitTimer);scOut.classList.remove('on');msgIn.placeholder='พิมพ์ข้อความถึงบอท…'}
+function chatCreate(type,title){
+  if(!title){chat('nisa','ขอรายละเอียดงานด้วยนะคะ');return}
+  const n=createTask({title,type,source:'line_chat'});
+  chat('nisa','รับแล้วค่ะ “'+title+'” ('+(type==='out'?'งานนอก':'งานหลัก')+')'+(n>1?' เข้าคิวที่ '+n:' กำลังเริ่มเลย'))}
+scOut.onclick=()=>{
+  qrEl.innerHTML='';chat('me','งานนอก');awaitingOut=true;scOut.classList.add('on');
+  chat('nisa','ได้ค่ะ งานนอก ส่งรายละเอียดมาได้เลย พิมพ์เองหรือส่งต่อข้อความลูกค้าก็ได้ (เช่น ลูกค้าต้องการอะไร ภายในเมื่อไหร่)');
+  msgIn.placeholder='พิมพ์รายละเอียดงานนอก หรือส่งต่อข้อความลูกค้า…';msgIn.focus();
+  clearTimeout(awaitTimer);awaitTimer=setTimeout(()=>{if(awaitingOut){endAwait();chat('nisa','รอรายละเอียดงานนอกนานแล้วค่ะ ยกเลิกไว้ก่อนนะคะ กดทางลัดใหม่ได้เลย')}},600000)};
+msgForm.onsubmit=e=>{e.preventDefault();const text=msgIn.value.trim();if(!text)return;msgIn.value='';chat('me',text);
+  if(awaitingOut){endAwait();chatCreate('out',text.replace(/#นอก/g,'').trim()||text);return}
+  const tag=/#(หลัก|นอก)/.exec(text),clean=text.replace(/#(หลัก|นอก)/g,'').trim();
+  if(tag){chatCreate(tag[1]==='นอก'?'out':'main',clean);return}
+  chat('nisa','ข้อความนี้เป็นงานหลักหรืองานนอกคะ?');qrEl.innerHTML='';
+  ['งานหลัก','งานนอก'].forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{qrEl.innerHTML='';chat('me',o);chatCreate(o==='งานนอก'?'out':'main',clean)};qrEl.appendChild(b)})};
 const termOut=document.getElementById('termOut'),termIn=document.getElementById('termIn');
 function tp(cls,t){const s=document.createElement('span');s.className=cls;s.textContent=t+'\n';termOut.appendChild(s);termOut.scrollTop=termOut.scrollHeight}
 function tokens(s){const o=[];s.replace(/"([^"]*)"|(\S+)/g,(m,a,b)=>{o.push(a!==undefined?a:b);return m});return o}
