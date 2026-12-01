@@ -151,6 +151,7 @@ canvas{width:100%;height:auto;display:block}
       <li><b>ตัวละครเดินด้วยท่าเด้งก้าว</b> เพราะภาพมีมุมหน้าตรงเดียว ท่าอื่นในเอกสาร (จิบกาแฟ, กดเครื่องคิดเลข, กอดอก ฯลฯ) ต้องมีภาพเพิ่มเป็นท่า ๆ</li>
       <li><b>ถามเจ้าของเมื่อไม่แน่ใจ:</b> ตัวละครหยุด ขึ้นจุดม่วงเครื่องหมาย ? และถามในแชท LINE 1:1 ด้านบนพร้อมปุ่มตอบเร็ว งานรอจนกว่าคุณตอบ (ในเดโม ถ้าไม่กดใน 12 วินาที ระบบตอบให้เอง กด หยุดเล่นอัตโนมัติ เพื่อให้รอคุณจริง ๆ)</li>
       <li><b>ชิปโมเดล</b> ข้างชื่อตัวละคร (Haiku / Sonnet / Opus) เปลี่ยนตามความยากของงาน ตัวอย่างนี้สลับให้ดูทุกงานหลักอีกครั้ง ค่าจริงตั้งใน <code>models.json</code></li>
+      <li><b>บีม (ธุรการ) เป็นคนร่างข้อความและใบเสนอราคา</b> นิสาเป็นคนแจ้งคุณทาง LINE; มะปรางเดินกวาดพื้นทั่วออฟฟิศตลอดเวลา; ห้องประชุมเล็ก A/B ขยายแล้ว ห้องน้ำและล็อกเกอร์ขนาดพอดีตัวละคร</li>
       <li><b>ตัวเลขราคาและ Dashboard เป็นข้อมูลจำลอง</b> ไม่ใช่ราคาหรือสถิติจริงของคุณ</li>
       <li><b>จุดกระพริบ:</b> เขียว = กำลังทำงาน, ฟ้า = กำลังเดินไปส่งงาน, เหลือง = อยู่ในประชุม (แสดงเวลาประชุมใน Todo และสถานะทีม) จุดเดียวกันขึ้นเหนือหัวตัวละครในฉากด้วย</li>
     </ul>
@@ -170,15 +171,15 @@ const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16);let r=(n>>16)+a,g=((n>>8
 
 /* ---------- walk graph (screen coords of the 1536x1024 plan) ---------- */
 const N={
- R:[300,622],RF:[470,700],H1:[580,650],H2:[580,490],H3:[580,340],H4:[600,268],CD:[640,265],CI:[540,288],TM:[450,290],MS:[345,288],CA:[395,292],CB:[505,292],MW:[320,205],M:[440,172],
- MAD:[520,355],MAs:[340,372],
+ R:[300,702],RF:[470,770],H1:[580,730],H2:[580,520],H3:[580,340],H4:[600,268],CD:[640,265],CI:[540,288],TM:[450,290],MS:[345,288],CA:[395,292],CB:[505,292],MW:[320,205],M:[440,172],
+ MAD:[520,370],MAs:[240,432],MBD:[520,520],MBs:[240,585],
  OW1:[665,345],OW2:[665,480],P1:[875,252],J1:[875,345],P2:[875,393],J2:[875,480],P3:[875,533],J3:[875,612],E1:[1095,345],E2:[1095,480],
  S_sairung:[775,252],S_peach:[975,252],S_tonkla:[775,393],S_puifai:[975,393],S_mekhala:[775,533],S_omsin:[975,533],
  CH:[880,670],CHE:[960,690],PA0:[1010,705],PA1:[1090,722],PA2:[1200,722],PA3:[1290,790],PA4:[1190,812],
- LNG:[560,810],LNG2:[430,795],RC:[1190,345],ST:[1330,446]
+ LNG:[560,860],LNG2:[430,860],RC:[1190,345],ST:[1330,446]
 };
 const E=[['R','RF'],['RF','H1'],['H1','H2'],['H2','H3'],['H3','H4'],['H4','CD'],['CD','CI'],['CI','CB'],['CB','TM'],['TM','CA'],['CA','MS'],['MS','MW'],['MW','M'],
- ['H3','MAD'],['MAD','MAs'],['H3','OW1'],['OW1','J1'],['H2','OW2'],['OW2','J2'],['J1','P1'],['J1','P2'],['P2','J2'],['J2','P3'],['P3','J3'],
+ ['H3','MAD'],['MAD','MAs'],['H2','MBD'],['MBD','MBs'],['H3','OW1'],['OW1','J1'],['H2','OW2'],['OW2','J2'],['J1','P1'],['J1','P2'],['P2','J2'],['J2','P3'],['P3','J3'],
  ['S_sairung','P1'],['S_peach','P1'],['S_tonkla','P2'],['S_puifai','P2'],['S_mekhala','P3'],['S_omsin','P3'],
  ['J1','E1'],['J2','E2'],['J3','CH'],['CH','CHE'],['CHE','PA0'],['PA0','PA1'],['PA1','PA2'],['PA2','PA3'],['PA3','PA4'],['PA4','PA1'],
  ['H1','LNG'],['LNG','LNG2'],['E1','RC'],['RC','ST']];
@@ -203,7 +204,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,REDUCE?Math.min(ms,500):ms));
 async function say(a,text,ms=1800,kind){A[a].say={text,kind};await wait(ms);if(A[a].say&&A[a].say.text===text)A[a].say=null}
 function step(dt){
   Object.values(A).forEach(ac=>{ac.t+=dt;
-    if(ac.path.length){const nx=ac.path[0],tx=N[nx][0],ty=N[nx][1],dx=tx-ac.x,dy=ty-ac.y,d=Math.hypot(dx,dy),mv=SPEED*dt;
+    if(ac.path.length){const nx=ac.path[0],tx=N[nx][0],ty=N[nx][1],dx=tx-ac.x,dy=ty-ac.y,d=Math.hypot(dx,dy),mv=SPEED*(ac.spd||1)*dt;
       if(Math.abs(dx)>2)ac.dir=dx>0?1:-1;
       if(d<=mv){ac.x=tx;ac.y=ty;ac.node=nx;ac.path.shift();if(!ac.path.length&&ac.res){const r=ac.res;ac.res=null;r()}}
       else{ac.x+=dx/d*mv;ac.y+=dy/d*mv}
@@ -219,9 +220,9 @@ function buildBG(){
   g.fillStyle='rgba(0,0,0,.10)';g.fillRect(66,112,1432,820);
   F(72,100,1416,812,'#e7e1e8',0);
   F(300,100,320,200,'#efd3ab',0);          // conference
-  F(200,320,290,75,'#e3e7f4',40);F(200,400,290,75,'#e3e7f4',40);   // meeting A,B
-  F(130,540,520,200,'#f0d4ac',0);           // reception
-  F(340,740,400,172,'#f0d4ac',0);           // lounge
+  F(120,310,370,140,'#e3e7f4',40);F(120,458,370,140,'#e3e7f4',40);   // meeting A,B
+  F(130,670,520,130,'#f0d4ac',0);           // reception
+  F(340,800,400,112,'#f0d4ac',0);           // lounge
   F(660,100,480,470,'#d8d4e0',0);           // open office
   F(760,600,260,312,'#edf0f5',48);          // centre hall
   F(1020,590,468,322,'#e9eef3',48);         // pantry
@@ -229,7 +230,7 @@ function buildBG(){
   F(1260,300,228,120,'#e9eef3',48);F(1260,430,228,120,'#e9eef3',48); // storage
   // wood plank lines
   g.strokeStyle='rgba(120,80,40,.10)';g.lineWidth=2;
-  [[300,100,320,200],[130,540,520,200],[340,740,400,172]].forEach(([x,y,w,h])=>{for(let j=y+22;j<y+h;j+=22){g.beginPath();g.moveTo(x,j);g.lineTo(x+w,j);g.stroke()}});
+  [[300,100,320,200],[130,670,520,130],[340,800,400,112]].forEach(([x,y,w,h])=>{for(let j=y+22;j<y+h;j+=22){g.beginPath();g.moveTo(x,j);g.lineTo(x+w,j);g.stroke()}});
   // outer walls
   g.fillStyle='#f8f4f6';g.fillRect(56,30,1448,70);g.fillStyle='#8f8a9b';g.fillRect(56,20,1448,12);g.fillStyle='rgba(0,0,0,.06)';g.fillRect(56,92,1448,8);
   g.fillStyle='#8f8a9b';g.fillRect(56,100,18,820);g.fillRect(1486,100,18,820);g.fillRect(56,912,1448,10);
@@ -240,32 +241,31 @@ function buildBG(){
   g.fillStyle='#d6b08a';rr(g,300,34,320,62,0);g.fill();g.fillStyle='#5b4aa0';rr(g,405,44,150,42,6);g.fill();
   g.fillStyle='#fff';g.font='700 28px "Mali",sans-serif';g.textAlign='center';g.fillText('BLOP',480,74);
   // reception back wall + sign
-  g.fillStyle='#f8f4f6';g.fillRect(130,470,350,70);g.fillStyle='#8f8a9b';g.fillRect(130,462,350,10);
-  g.fillStyle='#5b4aa0';rr(g,150,482,200,46,6);g.fill();g.fillStyle='#fff';g.font='700 30px "Mali",sans-serif';g.fillText('BLOP',250,516);
-  g.fillStyle='#d9b283';g.fillRect(366,478,106,54);
+  g.fillStyle='#f8f4f6';g.fillRect(130,600,350,70);g.fillStyle='#8f8a9b';g.fillRect(130,592,350,10);
+  g.fillStyle='#5b4aa0';rr(g,150,612,200,46,6);g.fill();g.fillStyle='#fff';g.font='700 30px "Mali",sans-serif';g.fillText('BLOP',250,646);
+  g.fillStyle='#d9b283';g.fillRect(366,608,106,54);
   // pantry back wall + cabinets
   g.fillStyle='#f8f4f6';g.fillRect(1020,520,468,70);g.fillStyle='#8f8a9b';g.fillRect(1020,512,468,10);
   g.fillStyle='#e8b86a';g.fillRect(1120,526,330,28);g.fillStyle='#b27b3e';[1140,1180,1220,1260].forEach(x=>g.fillRect(x,528,22,24));
   // storage/restroom stuff
   g.fillStyle='#f8f4f6';g.fillRect(1160,100,328,0);
-  g.fillStyle='#fff';[[1200,140],[1260,140]].forEach(([x,y])=>{rr(g,x,y,34,46,14);g.fill();g.strokeStyle='rgba(0,0,0,.1)';g.stroke()});
   g.fillStyle='#d9b283';[[1280,320],[1340,320],[1400,320]].forEach(([x,y])=>{g.fillRect(x,y,52,60)});g.fillStyle='#c19060';[[1290,332],[1350,332],[1410,332]].forEach(([x,y])=>g.fillRect(x,y,32,18));
   g.fillStyle='#d9b283';g.fillRect(1280,450,160,70);g.fillStyle='#c4905c';g.fillRect(1290,460,40,22);g.fillRect(1340,460,40,22);g.fillRect(1390,460,40,22);
   // low glass partitions
   const lowH=(x,y,w)=>{g.fillStyle='rgba(170,215,240,.45)';g.fillRect(x,y-12,w,12);g.fillStyle='#8f8a9b';g.fillRect(x,y,w,6)};
   const lowV=(x,y1,y2)=>{g.fillStyle='rgba(170,215,240,.35)';g.fillRect(x-4,y1,8,y2-y1);g.fillStyle='#8f8a9b';g.fillRect(x-4,y1,8,3);g.fillRect(x-4,y2-4,8,4)};
-  lowH(300,300,200);lowH(200,312,290);lowH(200,398,290);lowH(200,478,290);
-  lowV(200,312,478);lowV(490,312,338);lowV(490,372,418);lowV(490,452,478);
+  lowH(300,300,200);lowH(120,308,370);lowH(120,454,370);lowH(120,600,370);
+  lowV(120,308,600);lowV(490,308,340);lowV(490,400,452);lowV(490,458,490);lowV(490,550,600);
   lowV(622,100,236);lowV(622,296,300);
   lowV(1020,590,650);lowV(1020,770,912);
   lowV(1146,100,290);lowV(1250,300,550);
   // rugs
   g.fillStyle='#6a56b8';rr(g,830,858,150,44,10);g.fill();g.fillStyle='#fff';g.font='700 26px "Mali",sans-serif';g.fillText('BLOP',905,890);
-  g.fillStyle='#b94a5a';rr(g,150,720,70,14,6);g.fill();
+  g.fillStyle='#b94a5a';rr(g,150,830,70,14,6);g.fill();
   // pills
   const pill=(t,cx,cy)=>{g.font='600 24px "Noto Sans Thai",sans-serif';const w=g.measureText(t).width+26;g.fillStyle='rgba(255,255,255,.92)';rr(g,cx-w/2,cy-18,w,34,17);g.fill();g.strokeStyle='rgba(120,100,140,.35)';g.lineWidth=2;g.stroke();g.fillStyle='#3a2f48';g.textAlign='center';g.fillText(t,cx,cy+7)};
-  pill('ห้องประชุม',332,66);pill('พื้นที่ทำงานแบบเปิด',880,66);pill('ห้องน้ำ',1320,66);pill('แพนทรี',1380,540);pill('ห้องเก็บของ',1400,284);
-  pill('ประชุม A',138,336);pill('ประชุม B',138,416);pill('ต้อนรับ',236,770);pill('ห้องพักผ่อน',440,764);
+  pill('ห้องประชุม',332,66);pill('พื้นที่ทำงานแบบเปิด',880,66);pill('ห้องน้ำ',1320,66);pill('แพนทรี',1380,540);pill('ห้องเก็บของ',1425,320);
+  pill('ห้องประชุมเล็ก A',410,328);pill('ห้องประชุมเล็ก B',410,476);pill('ต้อนรับ',236,860);pill('ห้องพักผ่อน',440,822);pill('ล็อกเกอร์',1421,126);
   BG=c;
 }
 
@@ -291,12 +291,26 @@ FUR.push({y:250,draw(c){c.fillStyle='rgba(0,0,0,.10)';c.beginPath();c.ellipse(44
   c.fillStyle='#b98a58';c.beginPath();c.ellipse(440,232,100,34,0,0,7);c.fill();c.fillStyle='#e0b585';c.beginPath();c.ellipse(440,214,100,34,0,0,7);c.fill()}});
 chairBack(440,172);[[360,190],[520,190]].forEach(([x,y])=>FUR.push({y:y,draw(c){c.fillStyle='#3a3a48';rr(c,x-18,y-36,36,32,12);c.fill()}}));
 // meeting rooms
-box(300,372,60,26,26,'#f4f1ee');box(300,452,60,26,26,'#f4f1ee');plant(228,396);plant(228,474);
+box(300,440,120,30,26,'#f4f1ee');box(300,588,120,30,26,'#f4f1ee');plant(150,445);plant(150,593);
 // reception counter + plants
-box(190,710,250,40,40,'#fbf6f0',monitor(380,666));chairBack(300,626);
-plant(176,590,1.2);plant(150,740,1.1);plant(630,560,1.2);
+box(190,790,250,40,40,'#fbf6f0',monitor(380,746));chairBack(300,702);
+plant(100,684,1.2);plant(140,790,1.1);plant(630,560,1.2);
 // lounge
-blobSeat(450,830,'#9b86d8');blobSeat(610,822,'#8b74d0');FUR.push({y:830,draw(c){c.fillStyle='#d9b283';c.beginPath();c.ellipse(532,812,28,12,0,0,7);c.fill();c.fillRect(530,812,4,14)}});plant(700,880,1.3);plant(360,880);
+blobSeat(450,890,'#9b86d8');blobSeat(610,884,'#8b74d0');FUR.push({y:890,draw(c){c.fillStyle='#d9b283';c.beginPath();c.ellipse(532,868,28,12,0,0,7);c.fill();c.fillRect(530,868,4,14)}});plant(700,904,1.3);plant(360,904);
+// restroom: stalls and lockers sized to a character (about 100 wide x 130 tall)
+[1170,1268].forEach(x=>FUR.push({y:268,draw(c){
+  c.fillStyle='rgba(0,0,0,.08)';c.fillRect(x,262,92,10);
+  c.fillStyle='#f8f4f6';rr(c,x,140,6,130,3);c.fill();rr(c,x+86,140,6,130,3);c.fill();
+  c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=2;c.fillStyle='#fff';rr(c,x+26,176,40,36,12);c.fill();c.stroke();
+  c.beginPath();c.ellipse(x+46,228,27,17,0,0,7);c.fill();c.stroke();
+  c.fillStyle='#cfdcec';rr(c,x+8,214,76,52,6);c.fill();c.stroke();c.fillStyle='#8f8a9b';c.fillRect(x+66,238,10,4)}}));
+[1364,1422].forEach((x,i)=>FUR.push({y:284,draw(c){
+  c.fillStyle='rgba(0,0,0,.10)';c.fillRect(x+3,278,58,10);
+  c.fillStyle='#7aa6d6';rr(c,x,154,58,130,5);c.fill();c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=2;c.stroke();
+  c.fillStyle='#9ec0e6';c.fillRect(x+4,158,50,10);
+  c.fillStyle='rgba(0,0,0,.22)';[0,1,2].forEach(k=>c.fillRect(x+12,176+k*9,34,3));
+  c.fillStyle='#f4f1ee';rr(c,x+19,232,20,12,3);c.fill();c.fillStyle='#8f8a9b';c.fillRect(x+44,214,5,22);
+  c.fillStyle='#fff';c.font='700 14px sans-serif';c.textAlign='center';c.fillText(String(i+1),x+29,267)}}));
 // pantry
 box(1040,640,420,40,44,'#f3efe9');box(1044,650,58,40,88,'#c9ccd2');
 FUR.push({y:830,draw(c){c.fillStyle='#d9b283';c.beginPath();c.ellipse(1150,812,42,16,0,0,7);c.fill();c.fillRect(1146,812,8,18);
@@ -317,14 +331,15 @@ function drawSay(c,ac){const s=ac.say;if(!s)return;c.font='500 22px "Noto Sans T
   c.fillStyle='#2b2230';c.textAlign='center';L.forEach((l,i)=>c.fillText(l,bx+w/2,by+27+i*30))}
 function drawActor(c,ac){const im=SPR[ac.k];if(!im.complete||!im.naturalWidth)return;const sh=SH,sw=im.naturalWidth/im.naturalHeight*sh;
   const hop=(ac.walking&&!REDUCE)?Math.abs(Math.sin(ac.t*11)):0, idle=REDUCE?0:Math.sin(ac.t*2.2+ac.k.length)*1.6;
-  const sq=1+hop*.05,tilt=ac.walking&&!REDUCE?Math.sin(ac.t*11)*.06:0;
+  const sq=1+hop*.05,tilt=ac.walking&&!REDUCE?Math.sin(ac.t*11)*(ac.sweep?.1:.06):0;
   c.save();c.translate(ac.x,ac.y);
   c.fillStyle='rgba(0,0,0,.16)';c.beginPath();c.ellipse(0,2,sw*.36,9,0,0,7);c.fill();
   c.translate(0,-hop*16-idle);c.rotate(tilt);c.scale(ac.dir*(1/sq),sq);
   c.drawImage(im,-sw/2,-sh,sw,sh);
   if(ac.carry){c.scale(ac.dir,1);c.fillStyle=ac.carry==='doc'?'#fffdf7':'#fff';c.strokeStyle='#c2255c';c.lineWidth=3;rr(c,sw*.12,-sh*.52,34,40,5);c.fill();c.stroke();
     c.fillStyle='#c2255c';[0,1,2].forEach(i=>c.fillRect(sw*.12+6,-sh*.52+9+i*9,22,3))}
-  c.restore()}
+  c.restore();
+  if(ac.sweep&&ac.walking&&!REDUCE){c.save();for(let i=0;i<5;i++){const ph=(ac.t*3+i*.37)%1,x=ac.x-ac.dir*(30+ph*46)+Math.sin(i*9)*6,y=ac.y-2-ph*14;c.globalAlpha=(1-ph)*.55;c.fillStyle='#fff';c.strokeStyle='#bfb3a8';c.lineWidth=1.5;c.beginPath();c.arc(x,y,3+ph*5,0,7);c.fill();c.stroke()}c.restore()}}
 function drawBadge(c,ac){const s=ac.st;if(!s||s.mode==='idle')return;const bl=.55+.45*Math.sin(ac.t*7),x=ac.x+36,y=ac.y-SH+8;c.save();c.globalAlpha=s.mode==='done'?1:bl;
   const col={work:'#22c55e',walk:'#3b82f6',meet:'#f59e0b',done:'#22c55e',ask:'#a855f7'}[s.mode];
   c.fillStyle='#fff';c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.arc(x,y,17,0,7);c.fill();c.stroke();c.fillStyle=col;c.lineCap='round';
@@ -417,7 +432,7 @@ async function scenMain(o={}){
 async function scenOut(o={}){
   const id=++counter,ttl=o.title||'ลูกค้าถามทำ landing page',src=o.source||'line_dm';
   task={id,title:ttl,owner:'นิสา',st:0,out:true,due:o.due};renderCard();S.rec++;S.doing++;renderDash();
-  const t1=addTodo('จดงานนอก #'+id+' ('+SRC[src]+')','nisa',{state:'doing'}),t2=addTodo('ประเมินราคา: '+ttl,'mekhala',{note:'งานนอก',time:o.due||null}),t3=addTodo('ร่างข้อความ + ใบเสนอราคา','nisa',{note:'คุณกดส่งเอง'});
+  const t1=addTodo('จดงานนอก #'+id+' ('+SRC[src]+')','nisa',{state:'doing'}),t2=addTodo('ประเมินราคา: '+ttl,'mekhala',{note:'งานนอก',time:o.due||null}),t3=addTodo('ร่างข้อความ + ใบเสนอราคา','beem',{note:'คุณกดส่งเอง'});
   act('nisa','จดงานนอก #'+id);
   const intro={line_dm:'LINE ส่วนตัว (ส่งต่อมาให้บอท): '+ttl,web:'คุณเพิ่มงานนอกจากหน้าเว็บ: '+ttl,cli:'คุณสั่งงานนอกจาก VS Code: '+ttl}[src];
   say('nisa',intro,2800,src==='line_dm'?'line':'note');log('nisa',{line_dm:'รับข้อความที่คุณส่งต่อจาก LINE ส่วนตัว',web:'รับงานนอกที่คุณเพิ่มจากหน้าเว็บ',cli:'รับงานนอกที่คุณสั่งจาก VS Code'}[src]);
@@ -432,9 +447,9 @@ async function scenOut(o={}){
   act('mekhala','ประเมินราคา #'+id,'work');say('mekhala','กดเครื่องคิดเลข… ประมาณ 24 ชม.',2000);await wait(2100);
   const rateAns=await ask('mekhala','ประมาณ 24 ชม. ค่ะ งานนี้ใช้เรทปกติหรือเรทด่วนคะ?',['เรทปกติ 600/ชม.','เรทด่วน ×1.5 = 900/ชม.'],t2);const rate=rateAns.includes('900')?900:600,total=24*rate;
   task.quote='ตัวอย่างประเมิน: 24 ชม. × '+rate+' = '+total.toLocaleString('en-US')+' บาท (ตัวเลขสมมติ)';setSt(3);setTodo(t2,'done');setTodo(t3,'doing');log('mekhala','ประเมินเสร็จ ส่งให้นิสาร่าง');
-  A.mekhala.carry='doc';act('mekhala','เดินไปส่งใบเสนอราคา','walk');await go('mekhala','RF');act('nisa','ร่างใบเสนอราคา');say('mekhala','ใบเสนอราคาค่ะ',1400);await wait(1400);A.mekhala.carry=null;
-  say('nisa','ร่างข้อความ + ใบเสนอราคาเสร็จ ให้คุณกดส่งเอง',2800,'note');setSt(4,'คุณ');setTodo(t3,'done');S.doing--;S.draft++;S.quote+=total;renderDash();chat('nisa','ร่างเสร็จแล้วค่ะ ข้อความด้านล่างคัดลอกไปส่งลูกค้าได้เลย (ราคาเป็นตัวอย่างสมมติ)');chat('nisa','สวัสดีค่ะ ขอบคุณที่สอบถามนะคะ งาน '+ttl+' ประเมินประมาณ 24 ชั่วโมง ราคา '+total.toLocaleString('en-US')+' บาท ยินดีรายละเอียดเพิ่มเติมค่ะ');log('nisa','ร่างให้แล้ว รอคุณคัดลอกไปส่งลูกค้าเอง (ไม่ส่งอัตโนมัติ)');
-  act('mekhala','กลับที่นั่ง','walk');await go('mekhala','S_mekhala');finish('mekhala','ประเมินเสร็จ '+total.toLocaleString('en-US'));await mback;rest('metha');await nback;finish('nisa','ร่างใบเสนอราคาแล้ว');await wait(600);
+  A.mekhala.carry='doc';act('mekhala','เดินไปส่งราคาให้บีม','walk');await go('mekhala','ST');act('beem','ร่างข้อความ + ใบเสนอราคา #'+id,'work');setModel('beem','Sonnet');say('mekhala','ราคาประเมินค่ะ ช่วยร่างถึงลูกค้าหน่อย',2000);log('beem','รับราคาจากเมขลา เริ่มร่างข้อความ + ใบเสนอราคา');await wait(2100);A.mekhala.carry=null;act('mekhala','กลับที่นั่ง','walk');const mkback=go('mekhala','S_mekhala');say('beem','ร่างข้อความถึงลูกค้า…',2600);await wait(2800);A.beem.carry='doc';act('beem','เดินไปส่งร่างให้นิสา','walk');await go('beem','RF');setModel('beem','Haiku');act('nisa','รับร่างจากบีม');say('beem','ร่างเสร็จค่ะ',1400);await wait(1400);A.beem.carry=null;
+  say('nisa','ร่างข้อความ + ใบเสนอราคาเสร็จ ให้คุณกดส่งเอง',2800,'note');setSt(4,'คุณ');setTodo(t3,'done');S.doing--;S.draft++;S.quote+=total;renderDash();chat('nisa','บีมร่างเสร็จแล้วค่ะ ข้อความด้านล่างคัดลอกไปส่งลูกค้าได้เลย (ราคาเป็นตัวอย่างสมมติ)');chat('beem','สวัสดีค่ะ ขอบคุณที่สอบถามนะคะ งาน '+ttl+' ประเมินประมาณ 24 ชั่วโมง ราคา '+total.toLocaleString('en-US')+' บาท ยินดีรายละเอียดเพิ่มเติมค่ะ');log('beem','ร่างให้แล้ว รอคุณคัดลอกไปส่งลูกค้าเอง (ไม่ส่งอัตโนมัติ)');
+  act('beem','กลับห้องเก็บของ','walk');await go('beem','ST');finish('beem','ร่างใบเสนอราคาแล้ว');await mkback;finish('mekhala','ประเมินเสร็จ '+total.toLocaleString('en-US'));await mback;rest('metha');await nback;finish('nisa','แจ้งคุณแล้ว');await wait(600);
 }
 async function scenMeet(){
   S.meet++;renderDash();const who=['nisa','tonkla','mekhala','puifai'],spot={nisa:'MS',tonkla:'CA',mekhala:'TM',puifai:'CB'};
@@ -481,9 +496,11 @@ tp('dim','Berry Jam CLI · เชื่อมกับ Hub แล้ว (จำ�
 /* ambient life: Maprang sweeps, Omsin fetches coffee when no scenario is running */
 let busy=false;const Q=[];let auto=true;
 async function ambient(){while(true){await wait(4000);if(busy)continue;
-  try{act('maprang','กวาดแพนทรี','work');await go('maprang','PA2');await wait(900);await go('maprang','PA4');await wait(900);await go('maprang','PA3');rest('maprang')}catch(e){}
-  if(busy)continue;
   try{act('omsin','ไปเอากาแฟ','walk');await go('omsin','PA1');say('omsin','กาแฟเย็นเหรอ',1200);await wait(1300);await go('omsin','S_omsin');rest('omsin')}catch(e){}}}
+const ZONE=n=>/^PA/.test(n)?'แพนทรี':/^(CH|CHE)$/.test(n)?'โถงกลาง':/^(P\d|J\d|OW\d|E\d)/.test(n)?'พื้นที่ทำงาน':/^LNG/.test(n)?'ห้องพักผ่อน':/^(R|RF)$/.test(n)?'ต้อนรับ':/^(RC|ST)$/.test(n)?'ห้องเก็บของ':/^(MAD|MAs|MBD|MBs)$/.test(n)?'ห้องประชุมเล็ก':'ทางเดิน';
+const PATROL=['PA2','PA4','PA1','PA0','CHE','CH','J3','J2','OW2','H2','MBD','MBs','MBD','H2','H1','RF','LNG','LNG2','LNG','H1','H3','MAD','MAs','MAD','H3','OW1','J1','E1','RC','ST','RC','E1','J1','J2','E2','J2','J3','CH','CHE','PA0','PA1','PA3'];
+A.maprang.spd=.55;A.maprang.sweep=true;
+async function sweeper(){await wait(1200);while(true){for(const n of PATROL){act('maprang','กวาดพื้น · '+ZONE(n),'work');await go('maprang',n)}}}
 const CYC=[scenMain,scenOut,scenMeet];let ci=0,idleSince=0;
 async function runner(){while(true){if(Q.length){busy=true;const f=Q.shift();try{await f()}catch(e){console.error(e)}busy=false;await wait(1500)}
   else{await wait(300);if(auto&&!REDUCE){const n=Date.now();if(!idleSince)idleSince=n;if(n-idleSince>5000){Q.push(CYC[ci++%CYC.length]);idleSince=0}}else idleSince=0}}}
@@ -493,5 +510,5 @@ document.getElementById('bMeet').onclick=()=>{Q.push(scenMeet);idleSince=0};
 const bAuto=document.getElementById('bAuto');bAuto.onclick=()=>{auto=!auto;bAuto.setAttribute('aria-pressed',auto);bAuto.textContent=auto?'⏸ หยุดเล่นอัตโนมัติ':'▶ เล่นอัตโนมัติ'};
 
 (async()=>{try{await Promise.race([document.fonts.load('600 24px "Noto Sans Thai"'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
-  buildBG();requestAnimationFrame(frame);ambient();runner()})();
+  buildBG();requestAnimationFrame(frame);ambient();sweeper();runner()})();
 </script>
