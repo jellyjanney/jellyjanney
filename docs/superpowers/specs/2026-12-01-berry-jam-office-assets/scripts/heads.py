@@ -7,10 +7,10 @@ for r in [(195,38,335,135),(475,35,625,138),(765,58,900,125),(1005,55,1148,160),
 from edits import apply_edits
 apply_edits(im)
 chars={'nisa':((80,100,390,505),'#ffd5d8'),'metha':((370,95,655,505),'#dcdce6'),'mekhala':((655,120,925,505),'#fff0b8'),'sairung':((925,150,1205,510),'#e6dcff'),'peach':((1180,125,1465,505),'#d6e0ff'),
- 'tonkla':((10,585,315,970),'#c9f0e4'),'puifai':((320,595,585,965),'#ffd9ea'),'omsin':((565,590,835,970),'#e2d6ff'),'maprang':((810,572,1055,975),'#d5f0e6'),'kan':((1050,605,1305,965),'#d9defc'),'beem':((1295,615,1535,965),'#f8e6cf')}
+ 'tonkla':((10,585,315,970),'#c9f0e4'),'puifai':((320,595,563,965),'#ffd9ea'),'omsin':((565,590,835,970),'#e2d6ff'),'maprang':((810,572,1055,975),'#d5f0e6'),'kan':((1050,605,1305,965),'#d9defc'),'beem':((1295,615,1535,965),'#f8e6cf')}
 M=(255,0,255)
 for k,((x0,y0,x1,y1),pc) in chars.items():
-    TH=8 if k=='maprang' else 24
+    TH=8 if k in ('maprang','puifai') else 24
     c=im.crop((x0,y0,x1,y1)); m=c.copy(); w,h=m.size
     ImageDraw.floodfill(m,(0,0),M,thresh=TH)
     for p in [(w-1,0),(0,h-1),(w-1,h-1),(w//2,0),(w//2,h-1)]:
