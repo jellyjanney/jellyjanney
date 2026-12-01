@@ -571,7 +571,18 @@ async function ambient(){while(true){await wait(4000);if(busy)continue;
 const ZONE=n=>/^PA/.test(n)?'แพนทรี':/^(CH|CHE)$/.test(n)?'โถงกลาง':/^(P\d|J\d|OW\d|E\d)/.test(n)?'พื้นที่ทำงาน':/^LNG/.test(n)?'ห้องพักผ่อน':/^(R|RF)$/.test(n)?'ต้อนรับ':/^(RC|ST)$/.test(n)?'ห้องเก็บของ':/^(MAD|MAs|MBD|MBs)$/.test(n)?'ห้องประชุมเล็ก':'ทางเดิน';
 const PATROL=['PA2','PA4','PA1','PA0','CHE','CH','J3','J2','OW2','H2','MBD','MBs','MBD','H2','H1','RF','LNG','LNG2','LNG','H1','H3','MAD','MAs','MAD','H3','OW1','J1','E1','RC','ST','RC','E1','J1','J2','E2','J2','J3','CH','CHE','PA0','PA1','PA3'];
 A.maprang.spd=.55;A.maprang.sweep=true;
-async function sweeper(){await wait(1200);while(true){for(const n of PATROL){while(sweepHold)await wait(300);act('maprang','กวาดพื้น · '+ZONE(n),'work');await go('maprang',n)}}}
+/* housekeeping etiquette: never enter a small meeting room while it is in use, and leave if one starts */
+const RN={MR1:['MAD','MA4','MA3','MAs','MA1','S_kan'],MR2:['MBD','MB4','MB3','MB1','MBs']},RDOOR={MR1:'H3',MR2:'H2'};
+const roomOf=n=>RN.MR1.includes(n)?'MR1':RN.MR2.includes(n)?'MR2':null;
+let lastSkip=0;
+async function sweeper(){await wait(1200);while(true){for(const n of PATROL){
+  while(sweepHold)await wait(300);
+  const here=roomOf(A.maprang.node);
+  if(here&&!ROOM[here].free){act('maprang','มีประชุมอยู่ ออกจาก '+here,'walk');await go('maprang',RDOOR[here])}
+  const rm=roomOf(n);
+  if(rm&&!ROOM[rm].free){if(Date.now()-lastSkip>4000){say('maprang','มีประชุมอยู่ ไม่เข้าไปกวาด '+rm+' นะคะ',2200);lastSkip=Date.now()}continue}
+  act('maprang','กวาดพื้น · '+ZONE(n),'work');await go('maprang',n)}}}
+setInterval(()=>{const ac=A.maprang;if(sweepHold||!ac.path.length||!ac.target)return;const rm=roomOf(ac.target);if(rm&&!ROOM[rm].free)go('maprang',RDOOR[rm])},300);
 const CYC=[scenMain,scenOut,scenMeetDesign,scenMain,scenMeetBoth,scenOut,scenMeetAll];let ci=0,idleSince=0;
 async function runner(){while(true){if(Q.length){busy=true;const f=Q.shift();try{await f()}catch(e){console.error(e)}busy=false;await wait(1500)}
   else{await wait(300);if(auto&&!REDUCE){const n=Date.now();if(!idleSince)idleSince=n;if(n-idleSince>5000){Q.push(CYC[ci++%CYC.length]);idleSince=0}}else idleSince=0}}}
