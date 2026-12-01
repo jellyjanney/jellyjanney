@@ -45,6 +45,17 @@ canvas{width:100%;height:auto;display:block}
 .dot.walk{background:#3b82f6;animation:blink 1.6s infinite}
 .dot.meet{background:#f59e0b;animation:blink .8s infinite}
 .dot.done{background:#22c55e}
+.dot.ask{background:#a855f7;animation:blink .7s infinite}
+.todo li.ask .ck{border-color:#a855f7;animation:blink .7s infinite}
+.chat{background:#8cabd9;border-radius:12px;padding:10px;height:250px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.msg{display:flex;gap:6px;align-items:flex-start;max-width:92%}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg img{width:28px;height:28px;border-radius:50%;flex:none;background:#fff}
+.msg small{display:block;font-size:.66rem;color:#263451;margin-bottom:1px;line-height:1.2}
+.msg .b{background:#fff;color:#222;border-radius:14px;padding:6px 10px;font-size:.82rem;line-height:1.4;white-space:pre-wrap}
+.msg.me .b{background:#8de055}
+.qr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:6px}
+.qr button{font-size:.8rem;padding:3px 12px;border-width:1.5px;background:var(--card)}
 @keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 currentColor}50%{opacity:.25}}
 .todo{list-style:none;margin:0;padding:0}
 .todo li{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-top:1px dashed var(--line);font-size:.82rem;line-height:1.35}
@@ -90,6 +101,7 @@ canvas{width:100%;height:auto;display:block}
   <div class="main">
     <div class="cvw"><canvas id="cv" width="1536" height="1024" aria-label="ออฟฟิศ Berry Jam มีตัวละครเดินไปมาระหว่างห้อง"></canvas></div>
     <aside class="side" aria-live="polite">
+      <section class="box"><h2>LINE 1:1 <span class="hint">แชทกับบอท Berry Jam</span></h2><div class="chat" id="chat"></div><div class="qr" id="qr"></div></section>
       <section class="box"><h2>สถานะทีม <span class="hint">จุดกระพริบ = กำลังทำ</span></h2><div id="tmList"></div></section>
       <section class="box"><h2>Todo <span class="hint">ติ๊กเองตามที่ทีมทำ</span></h2><ul class="todo" id="todo"></ul></section>
       <section class="box"><h2>บอร์ดงาน</h2><div class="card" id="card"><span class="sub">รอรับงาน… กดปุ่มด้านบนเพื่อส่งงานเข้า</span></div><ul class="log" id="log"></ul></section>
@@ -106,6 +118,7 @@ canvas{width:100%;height:auto;display:block}
     <ul>
       <li><b>Head Signature 3 ตัวแก้ให้ตรงเอกสาร:</b> นิสา = เมล็ดกาแฟ, มะปราง = ฟองสบู่, กันต์ = หัวใจจิ๋ว (ในภาพเดิมเป็นลูกบอลเฉย ๆ) ตัวอื่น ๆ ตรงกับเอกสารอยู่แล้ว</li>
       <li><b>ตัวละครเดินด้วยท่าเด้งก้าว</b> เพราะภาพมีมุมหน้าตรงเดียว ท่าอื่นในเอกสาร (จิบกาแฟ, กดเครื่องคิดเลข, กอดอก ฯลฯ) ต้องมีภาพเพิ่มเป็นท่า ๆ</li>
+      <li><b>ถามเจ้าของเมื่อไม่แน่ใจ:</b> ตัวละครหยุด ขึ้นจุดม่วงเครื่องหมาย ? และถามในแชท LINE 1:1 ด้านบนพร้อมปุ่มตอบเร็ว งานรอจนกว่าคุณตอบ (ในเดโม ถ้าไม่กดใน 12 วินาที ระบบตอบให้เอง กด หยุดเล่นอัตโนมัติ เพื่อให้รอคุณจริง ๆ)</li>
       <li><b>ชิปโมเดล</b> ข้างชื่อตัวละคร (Haiku / Sonnet / Opus) เปลี่ยนตามความยากของงาน ตัวอย่างนี้สลับให้ดูทุกงานหลักอีกครั้ง ค่าจริงตั้งใน <code>models.json</code></li>
       <li><b>ตัวเลขราคาและ Dashboard เป็นข้อมูลจำลอง</b> ไม่ใช่ราคาหรือสถิติจริงของคุณ</li>
       <li><b>จุดกระพริบ:</b> เขียว = กำลังทำงาน, ฟ้า = กำลังเดินไปส่งงาน, เหลือง = อยู่ในประชุม (แสดงเวลาประชุมใน Todo และสถานะทีม) จุดเดียวกันขึ้นเหนือหัวตัวละครในฉากด้วย</li>
@@ -282,10 +295,11 @@ function drawActor(c,ac){const im=SPR[ac.k];if(!im.complete||!im.naturalWidth)re
     c.fillStyle='#c2255c';[0,1,2].forEach(i=>c.fillRect(sw*.12+6,-sh*.52+9+i*9,22,3))}
   c.restore()}
 function drawBadge(c,ac){const s=ac.st;if(!s||s.mode==='idle')return;const bl=.55+.45*Math.sin(ac.t*7),x=ac.x+36,y=ac.y-SH+8;c.save();c.globalAlpha=s.mode==='done'?1:bl;
-  const col={work:'#22c55e',walk:'#3b82f6',meet:'#f59e0b',done:'#22c55e'}[s.mode];
+  const col={work:'#22c55e',walk:'#3b82f6',meet:'#f59e0b',done:'#22c55e',ask:'#a855f7'}[s.mode];
   c.fillStyle='#fff';c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.arc(x,y,17,0,7);c.fill();c.stroke();c.fillStyle=col;c.lineCap='round';
   if(s.mode==='work'){[-7,0,7].forEach((dx,i)=>{c.beginPath();c.arc(x+dx,y+Math.sin(ac.t*8+i)*3,2.6,0,7);c.fill()})}
   else if(s.mode==='meet'){c.beginPath();c.moveTo(x,y-8);c.lineTo(x,y);c.lineTo(x+6,y+3);c.stroke()}
+  else if(s.mode==='ask'){c.font='700 24px sans-serif';c.textAlign='center';c.fillText('?',x,y+8)}
   else if(s.mode==='walk'){c.beginPath();c.moveTo(x-7,y);c.lineTo(x+7,y);c.moveTo(x+2,y-6);c.lineTo(x+8,y);c.lineTo(x+2,y+6);c.stroke()}
   else{c.beginPath();c.moveTo(x-7,y);c.lineTo(x-2,y+6);c.lineTo(x+8,y-6);c.stroke()}
   c.restore()}
@@ -316,9 +330,22 @@ function addTodo(text,owner,o={}){const t={id:++tdId,text,owner,state:o.state||'
 function setTodo(t,state){t.state=state;renderTodo()}
 const tdMeet=addTodo('ประชุมทีมประจำวัน · ห้องประชุมใหญ่','metha',{time:'14:30–15:00'});
 addTodo('สรุปงานประจำวันส่งให้ JANNEY','nisa',{time:'17:00'});
-const S={rec:4,doing:0,done:4,draft:1,quote:9600,meet:0};
-function renderDash(){document.getElementById('tiles').innerHTML=[['งานที่รับวันนี้',S.rec],['กำลังทำ',S.doing],['เสร็จแล้ว',S.done],['ร่างรอคุณส่ง (งานนอก)',S.draft],['ประเมินราคารวม (บาท)',S.quote.toLocaleString('en-US')],['ประชุมวันนี้',S.meet]].map(([l,v])=>'<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>').join('')}
+const S={rec:4,doing:0,done:4,draft:1,quote:9600,meet:0,ask:0};
+function renderDash(){document.getElementById('tiles').innerHTML=[['งานที่รับวันนี้',S.rec],['กำลังทำ',S.doing],['เสร็จแล้ว',S.done],['ร่างรอคุณส่ง (งานนอก)',S.draft],['รอคุณตอบ',S.ask],['ประเมินราคารวม (บาท)',S.quote.toLocaleString('en-US')],['ประชุมวันนี้',S.meet]].map(([l,v])=>'<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>').join('')}
 renderDash();
+const chatEl=document.getElementById('chat'),qrEl=document.getElementById('qr');
+function chat(who,text){const d=document.createElement('div');d.className='msg'+(who==='me'?' me':'');
+  d.innerHTML=(who==='me'?'':'<img alt="" src="'+IMG.head[who]+'">')+'<div>'+(who==='me'?'':'<small>'+INFO[who][0]+'</small>')+'<div class="b"></div></div>';
+  d.querySelector('.b').textContent=text;chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;while(chatEl.children.length>40)chatEl.firstChild.remove()}
+function ask(k,q,opts,todo){return new Promise(res=>{
+  const prev=A[k].st;act(k,'รอคำตอบจากคุณ','ask');if(todo)setTodo(todo,'ask');S.ask++;renderDash();
+  say(k,'ขอถามก่อนนะคะ ดูในแชท LINE',3200,'line');log(k,'ไม่แน่ใจ ถามเจ้าของก่อน');
+  chat(k,q+(auto&&!REDUCE?'\n(เดโม: ถ้าไม่กด จะตอบให้เองใน 12 วิ)':''));
+  qrEl.innerHTML='';let done=false,timer=null;
+  const pick=(o,byAuto)=>{if(done)return;done=true;clearTimeout(timer);qrEl.innerHTML='';chat('me',o+(byAuto?' (เดโมตอบให้)':''));S.ask--;renderDash();if(todo)setTodo(todo,'doing');act(k,prev.text,prev.mode);res(o)};
+  opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>pick(o,false);qrEl.appendChild(b)});
+  if(auto&&!REDUCE)timer=setTimeout(()=>pick(opts[0],true),12000);
+})}
 
 /* ---------- board ---------- */
 const ST=['รับแล้ว','วางแผน','กำลังทำ','รอตรวจ','ส่งแล้ว'];
@@ -337,6 +364,7 @@ async function scenMain(){
   act('nisa','จดงานจาก LINE #'+id);
   say('nisa','LINE กลุ่ม: “@JANNEY แก้ปุ่ม login บนมือถือหน่อย”',2600,'line');log('nisa','รับข้อความจากกลุ่ม LINE ที่แท็ก @JANNEY');await wait(2700);
   say('nisa','รับงานค่ะ จดลงบอร์ด #'+id,1500);await wait(1500);
+  if(id%2===0){const pj=await ask('nisa','ข้อความ “แก้ปุ่ม login บนมือถือ” เกี่ยวกับโปรเจกต์ไหนคะ?',['shop-web','admin-panel'],t1);log('nisa','เจ้าของตอบ: โปรเจกต์ '+pj);task.title+=' ('+pj+')';renderCard()}
   setTodo(t1,'done');setTodo(t2,'doing');act('nisa','ถือโน้ตไปห้องเมธา','walk');A.nisa.carry='note';await go('nisa','TM');setSt(1,'เมธา');log('nisa','ส่งโน้ตงานให้เมธา');
   act('metha','รับงานจากนิสา');say('nisa','มีงานหลักเข้าค่ะ',1400);await wait(1500);
   const heavy=id%2===1;say('metha','Frontend → มอบต้นกล้า',1600);log('metha','จัดเป็นงานหลัก มอบให้ต้นกล้า · ความยาก '+(heavy?'สูง → ใช้ Opus':'ปานกลาง → ใช้ Sonnet'));setModel('metha','Sonnet');setModel('tonkla',heavy?'Opus':'Sonnet');await wait(1700);
@@ -349,14 +377,14 @@ async function scenMain(){
   say('tonkla','เสร็จแล้ว ส่งสรุป',1400);setSt(3);setTodo(t3,'done');setTodo(t4,'doing');log('tonkla','แก้เสร็จ ส่งสรุปรอตรวจ');await wait(1200);
   A.tonkla.carry='doc';act('tonkla','เดินไปส่งสรุปที่ต้อนรับ','walk');await go('tonkla','RF');
   act('nisa','รับสรุป ส่งเข้า LINE 1:1');say('tonkla','สรุปงาน #'+id,1400);await wait(1400);A.tonkla.carry=null;
-  say('nisa','ส่งสรุปให้คุณทาง LINE 1:1 ค่ะ',2400,'line');setSt(4,'นิสา');setTodo(t4,'done');S.doing--;S.done++;renderDash();log('nisa','ส่งสรุปเข้า LINE 1:1 ของคุณ (ไม่ส่งออกกลุ่ม)');
+  say('nisa','ส่งสรุปให้คุณทาง LINE 1:1 ค่ะ',2400,'line');setSt(4,'นิสา');setTodo(t4,'done');S.doing--;S.done++;renderDash();log('nisa','ส่งสรุปเข้า LINE 1:1 ของคุณ (ไม่ส่งออกกลุ่ม)');chat('nisa','สรุปงาน #'+id+' แก้ปุ่ม login บนมือถือ\n• อ่าน AGENTS.md แล้ว\n• แก้ที่ branch berryjam/'+id+'\n• เทสต์ผ่าน\nเปิดใน VS Code เพื่อตรวจได้ค่ะ');
   act('tonkla','กลับที่นั่ง','walk');await go('tonkla','S_tonkla');finish('tonkla','แก้ปุ่ม login เสร็จ');setModel('tonkla','Sonnet');await wait(800);await mback;rest('metha');finish('nisa','ส่งสรุปแล้ว');
 }
 async function scenOut(){
   const id=++counter;task={id,title:'ลูกค้าถามทำ landing page',owner:'นิสา',st:0,out:true};renderCard();S.rec++;S.doing++;renderDash();
   const t1=addTodo('จดงานนอก #'+id+' จาก LINE ส่วนตัว','nisa',{state:'doing'}),t2=addTodo('ประเมินราคา landing page','mekhala',{note:'งานนอก'}),t3=addTodo('ร่างข้อความ + ใบเสนอราคา','nisa',{note:'คุณกดส่งเอง'});
   act('nisa','จดงานนอก #'+id);
-  say('nisa','LINE ส่วนตัว (ส่งต่อมาให้บอท): ลูกค้าถามทำ landing page',2800,'line');log('nisa','รับข้อความที่คุณส่งต่อจาก LINE ส่วนตัว');await wait(2900);
+  say('nisa','LINE ส่วนตัว (ส่งต่อมาให้บอท): ลูกค้าถามทำ landing page',2800,'line');log('nisa','รับข้อความที่คุณส่งต่อจาก LINE ส่วนตัว');chat('me','(ส่งต่อจากลูกค้า) ขอทำ landing page 1 หน้า ราคาเท่าไหร่คะ');await wait(2900);
   setTodo(t1,'done');act('nisa','ถือโน้ตไปห้องเมธา','walk');A.nisa.carry='note';await go('nisa','TM');setSt(1,'เมธา');
   act('metha','รับงานนอกจากนิสา');say('nisa','งานนอกค่ะ ลูกค้ารอราคา',1500);await wait(1500);
   say('metha','ให้เมขลาประเมินราคา',1600);log('metha','จัดเป็นงานนอก ให้เมขลาประเมินราคา');await wait(1700);A.nisa.carry=null;
@@ -364,11 +392,12 @@ async function scenOut(){
   A.metha.carry='note';act('metha','เดินไปส่งโน้ตให้เมขลา','walk');await go('metha','P3');setSt(2,'เมขลา');setTodo(t2,'doing');
   say('metha','เมขลา ประเมินราคา landing page 1 หน้า',2300);await wait(2400);A.metha.carry=null;
   act('metha','กลับห้องประชุมใหญ่','walk');const mback=go('metha','M');
-  act('mekhala','ประเมินราคา #'+id,'work');say('mekhala','กดเครื่องคิดเลข… ประมาณ 24 ชม.',2400);await wait(2500);
-  task.quote='ตัวอย่างประเมิน: 24 ชม. × 600 = 14,400 บาท (ตัวเลขสมมติ)';setSt(3);setTodo(t2,'done');setTodo(t3,'doing');log('mekhala','ประเมินเสร็จ ส่งให้นิสาร่าง');
+  act('mekhala','ประเมินราคา #'+id,'work');say('mekhala','กดเครื่องคิดเลข… ประมาณ 24 ชม.',2000);await wait(2100);
+  const rateAns=await ask('mekhala','ประมาณ 24 ชม. ค่ะ งานนี้ใช้เรทปกติหรือเรทด่วนคะ?',['เรทปกติ 600/ชม.','เรทด่วน ×1.5 = 900/ชม.'],t2);const rate=rateAns.includes('900')?900:600,total=24*rate;
+  task.quote='ตัวอย่างประเมิน: 24 ชม. × '+rate+' = '+total.toLocaleString('en-US')+' บาท (ตัวเลขสมมติ)';setSt(3);setTodo(t2,'done');setTodo(t3,'doing');log('mekhala','ประเมินเสร็จ ส่งให้นิสาร่าง');
   A.mekhala.carry='doc';act('mekhala','เดินไปส่งใบเสนอราคา','walk');await go('mekhala','RF');act('nisa','ร่างใบเสนอราคา');say('mekhala','ใบเสนอราคาค่ะ',1400);await wait(1400);A.mekhala.carry=null;
-  say('nisa','ร่างข้อความ + ใบเสนอราคาเสร็จ ให้คุณกดส่งเอง',2800,'note');setSt(4,'คุณ');setTodo(t3,'done');S.doing--;S.draft++;S.quote+=14400;renderDash();log('nisa','ร่างให้แล้ว รอคุณคัดลอกไปส่งลูกค้าเอง (ไม่ส่งอัตโนมัติ)');
-  act('mekhala','กลับที่นั่ง','walk');await go('mekhala','S_mekhala');finish('mekhala','ประเมินเสร็จ 14,400');await mback;rest('metha');await nback;finish('nisa','ร่างใบเสนอราคาแล้ว');await wait(600);
+  say('nisa','ร่างข้อความ + ใบเสนอราคาเสร็จ ให้คุณกดส่งเอง',2800,'note');setSt(4,'คุณ');setTodo(t3,'done');S.doing--;S.draft++;S.quote+=total;renderDash();chat('nisa','ร่างเสร็จแล้วค่ะ ข้อความด้านล่างคัดลอกไปส่งลูกค้าได้เลย (ราคาเป็นตัวอย่างสมมติ)');chat('nisa','สวัสดีค่ะ ขอบคุณที่สอบถามนะคะ งาน landing page 1 หน้า ประเมินประมาณ 24 ชั่วโมง ราคา '+total.toLocaleString('en-US')+' บาท ยินดีรายละเอียดเพิ่มเติมค่ะ');log('nisa','ร่างให้แล้ว รอคุณคัดลอกไปส่งลูกค้าเอง (ไม่ส่งอัตโนมัติ)');
+  act('mekhala','กลับที่นั่ง','walk');await go('mekhala','S_mekhala');finish('mekhala','ประเมินเสร็จ '+total.toLocaleString('en-US'));await mback;rest('metha');await nback;finish('nisa','ร่างใบเสนอราคาแล้ว');await wait(600);
 }
 async function scenMeet(){
   S.meet++;renderDash();const who=['nisa','tonkla','mekhala','puifai'],spot={nisa:'MS',tonkla:'CA',mekhala:'TM',puifai:'CB'};
